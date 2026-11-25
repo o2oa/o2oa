@@ -82,12 +82,10 @@ public class AttendanceV2Group extends SliceJpaObject {
     @CheckPersist(allowEmpty = false)
     private String checkType;
 
-
     public static final String shiftId_FIELDNAME = "shiftId";
     @FieldDescribe("节假日调班的工作班次id.")
     @Column(length = length_64B, name = ColumnNamePrefix + shiftId_FIELDNAME)
     private String shiftId;
-
 
     public static final String operator_FIELDNAME = "operator";
     @FieldDescribe("最后操作人")
@@ -101,7 +99,6 @@ public class AttendanceV2Group extends SliceJpaObject {
     @FieldDescribe("考勤组数据状态.")
     @Column(name = ColumnNamePrefix + status_FIELDNAME)
     private Integer status;
-
 
     public static final String assistAdminList_FIELDNAME = "assistAdminList";
     @FieldDescribe("协助管理员.")
@@ -191,7 +188,6 @@ public class AttendanceV2Group extends SliceJpaObject {
     @ElementIndex(name = TABLE + workPlaceIdList_FIELDNAME + ElementIndexNameSuffix)
     private List<String> workPlaceIdList;
 
-
     public static final String requiredCheckInDateList_FIELDNAME = "requiredCheckInDateList";
     @FieldDescribe("必须打卡的日期，包含日期 ｜ 班次id ｜ 是否循环，如 2023-01-01|shiftId|week.")
     @PersistentCollection(fetch = FetchType.EAGER)
@@ -202,7 +198,6 @@ public class AttendanceV2Group extends SliceJpaObject {
     @ElementColumn(name = ColumnNamePrefix + requiredCheckInDateList_FIELDNAME)
     @ElementIndex(name = TABLE + requiredCheckInDateList_FIELDNAME + ElementIndexNameSuffix)
     private List<String> requiredCheckInDateList;
-
 
     public static final String noNeedCheckInDateList_FIELDNAME = "noNeedCheckInDateList";
     @FieldDescribe("无需打卡的日期，包含日期 ｜ 是否循环 如 2023-01-01|week .")
@@ -215,12 +210,96 @@ public class AttendanceV2Group extends SliceJpaObject {
     @ElementIndex(name = TABLE + noNeedCheckInDateList_FIELDNAME + ElementIndexNameSuffix)
     private List<String> noNeedCheckInDateList;
 
-
     public static final String belongOrgDn_FIELDNAME = "belongOrgDn";
     @FieldDescribe("所属组织DN，用于数据权限控制.")
     @Column(name = ColumnNamePrefix + belongOrgDn_FIELDNAME)
     private String belongOrgDn;
 
+    /// 新增 打卡提醒配置
+    public static final String checkInAlertEnable_FIELDNAME = "checkInAlertEnable";
+    @FieldDescribe("打卡提醒，上班前，下班后会收到提醒，不要忘记打卡.")
+    @Column(name = ColumnNamePrefix + checkInAlertEnable_FIELDNAME)
+    private Boolean checkInAlertEnable = false;
+    @FieldDescribe("下班后提醒分钟数，checkInAlertEnable启用后生效.")
+    private Integer checkInAlertOffDutyAfterMinutes = 10;
+    @FieldDescribe("上班前提醒分钟数，checkInAlertEnable启用后生效.")
+    private Integer checkInAlertOnDutyBeforeMinutes = 10;
+
+    /// 新增 异常打卡提醒配置
+    public static final String exceptionAlertEnable_FIELDNAME = "exceptionAlertEnable";
+    @FieldDescribe("异常打卡提醒，次日将收到异常打卡提醒.")
+    @Column(name = ColumnNamePrefix + exceptionAlertEnable_FIELDNAME)
+    private Boolean exceptionAlertEnable = false;
+    public static final String exceptionAlertTime_FIELDNAME = "exceptionAlertTime";
+    @FieldDescribe("异常打卡提醒时间：HH:mm")
+    @Column(length = length_8B, name = ColumnNamePrefix + exceptionAlertTime_FIELDNAME)
+    private String exceptionAlertTime = "09:30";
+    // 0 表示当天，1表示次日
+    public static final String exceptionAlertDateNumber_FIELDNAME = "exceptionAlertDateNumber";
+    @FieldDescribe("异常打卡提醒日期计算值")
+    @Column(  name = ColumnNamePrefix + exceptionAlertDateNumber_FIELDNAME)
+    private Integer exceptionAlertDateNumber = 1;
+    // 记录任务执行的日期，用于判断当天是否已经执行过提醒任务了
+    public static final String exceptionAlertDate_FIELDNAME = "exceptionAlertDate";
+    @FieldDescribe("异常打卡定时执行日期：yyyy-MM-dd .")
+    @Column(length = length_32B, name = ColumnNamePrefix + exceptionAlertDate_FIELDNAME)
+    private String exceptionAlertDate;
+
+    public Boolean getExceptionAlertEnable() {
+        return exceptionAlertEnable;
+    }
+
+    public void setExceptionAlertEnable(Boolean exceptionAlertEnable) {
+        this.exceptionAlertEnable = exceptionAlertEnable;
+    }
+
+    public String getExceptionAlertTime() {
+        return exceptionAlertTime;
+    }
+
+    public void setExceptionAlertTime(String exceptionAlertTime) {
+        this.exceptionAlertTime = exceptionAlertTime;
+    }
+
+    public Integer getExceptionAlertDateNumber() {
+        return exceptionAlertDateNumber;
+    }
+
+    public void setExceptionAlertDateNumber(Integer exceptionAlertDateNumber) {
+        this.exceptionAlertDateNumber = exceptionAlertDateNumber;
+    }
+
+    public String getExceptionAlertDate() {
+        return exceptionAlertDate;
+    }
+
+    public void setExceptionAlertDate(String exceptionAlertDate) {
+        this.exceptionAlertDate = exceptionAlertDate;
+    }
+
+    public Boolean getCheckInAlertEnable() {
+        return checkInAlertEnable;
+    }
+
+    public void setCheckInAlertEnable(Boolean checkInAlertEnable) {
+        this.checkInAlertEnable = checkInAlertEnable;
+    }
+
+    public Integer getCheckInAlertOffDutyAfterMinutes() {
+        return checkInAlertOffDutyAfterMinutes;
+    }
+
+    public void setCheckInAlertOffDutyAfterMinutes(Integer checkInAlertOffDutyAfterMinutes) {
+        this.checkInAlertOffDutyAfterMinutes = checkInAlertOffDutyAfterMinutes;
+    }
+
+    public Integer getCheckInAlertOnDutyBeforeMinutes() {
+        return checkInAlertOnDutyBeforeMinutes;
+    }
+
+    public void setCheckInAlertOnDutyBeforeMinutes(Integer checkInAlertOnDutyBeforeMinutes) {
+        this.checkInAlertOnDutyBeforeMinutes = checkInAlertOnDutyBeforeMinutes;
+    }
 
     public String getBelongOrgDn() {
         return belongOrgDn;

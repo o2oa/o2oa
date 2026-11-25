@@ -56,17 +56,18 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
             if (logger.isDebugEnabled()) {
                 logger.debug(" 开始创建新的数据=====================");
             }
-            List<AttendanceV2Config> configs = emc.listAll(AttendanceV2Config.class);
-            AttendanceV2Config config;
-            if (configs != null && !configs.isEmpty()) {
-                config = configs.get(0);
-            } else {
-                config = new AttendanceV2Config();
-            }
-            // 启用消息
-            if (!BooleanUtils.isTrue(config.getCheckInAlertEnable())) {
-                return;
-            }
+            // 取消老配置
+//            List<AttendanceV2Config> configs = emc.listAll(AttendanceV2Config.class);
+//            AttendanceV2Config config;
+//            if (configs != null && !configs.isEmpty()) {
+//                config = configs.get(0);
+//            } else {
+//                config = new AttendanceV2Config();
+//            }
+//            // 启用消息
+//            if (!BooleanUtils.isTrue(config.getCheckInAlertEnable())) {
+//                return;
+//            }
             String today = DateTools.format(nowDate, DateTools.format_yyyyMMdd);
             if (logger.isDebugEnabled()) {
                 logger.debug("日期：{}", today);
@@ -82,6 +83,10 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
                 }
                 if (!group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Fixed)
                     && !group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Arrangement)) {
+                    continue;
+                }
+                // 新配置
+                if (!BooleanUtils.isTrue(group.getCheckInAlertEnable())) {
                     continue;
                 }
                 for (String person : group.getTrueParticipantList()) {
@@ -116,14 +121,17 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
                         // 上班提醒消息
                         if (isOnDutySendPerson) {
                             saveMessage(emc, today, person, shiftCheckTime.getOnDutyTime(),
-                                    AttendanceV2CheckInRecord.OnDuty, false, config);
+                                    AttendanceV2CheckInRecord.OnDuty, false,
+                                    group.getCheckInAlertOnDutyBeforeMinutes(),
+                                    group.getCheckInAlertOffDutyAfterMinutes());
                         }
                         // 下班提醒消息
                         if (isOffDutySendPerson) {
                             saveMessage(emc, today, person, shiftCheckTime.getOffDutyTime(),
                                     AttendanceV2CheckInRecord.OffDuty,
                                     BooleanUtils.isTrue(shiftCheckTime.getOffDutyNextDay()),
-                                    config);
+                                    group.getCheckInAlertOnDutyBeforeMinutes(),
+                                    group.getCheckInAlertOffDutyAfterMinutes());
                         }
                     }
                 }
@@ -142,16 +150,19 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
      * @throws Exception
      */
     private void saveMessage(EntityManagerContainer emc, String today, String person,
-            String dutyTimeString, String dutyType, boolean offDutyNext, AttendanceV2Config config)
+            String dutyTimeString, String dutyType, boolean offDutyNext,
+            Integer checkInAlertOnDutyBeforeMinutes, Integer checkInAlertOffDutyAfterMinutes)
             throws Exception {
         AttendanceV2AlertMessage messageOnDuty = new AttendanceV2AlertMessage();
         messageOnDuty.setUserId(person);
         String dutyTimeStringFull = today + " " + dutyTimeString;
         Date dutyTime = DateTools.parse(dutyTimeStringFull, DateTools.format_yyyyMMddHHmm);
-        Integer checkInAlertOffDutyAfterMinutes = config.getProperties()
-                .getCheckInAlertOffDutyAfterMinutes();
-        Integer checkInAlertOnDutyBeforeMinutes = config.getProperties()
-                .getCheckInAlertOnDutyBeforeMinutes();
+        if (checkInAlertOnDutyBeforeMinutes == null) {
+            checkInAlertOnDutyBeforeMinutes = 10;
+        }
+        if (checkInAlertOffDutyAfterMinutes == null) {
+            checkInAlertOffDutyAfterMinutes = 10;
+        }
         if (offDutyNext) { // 跨天
             dutyTime = DateTools.addDay(dutyTime, 1);
         }

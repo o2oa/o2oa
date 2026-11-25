@@ -613,6 +613,23 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
     }
 
     /**
+     * 查询申诉记录 根据日期和人员查询出所有的申诉记录
+     *
+     * @param recordDateString 日期
+     * @return
+     * @throws Exception
+     */
+    public List<AttendanceV2AppealInfo> listAppealInfoWithRecordDateStringAndPerson(String recordDateString, String person) throws Exception {
+        EntityManager em = this.entityManagerContainer().get(AttendanceV2AppealInfo.class);
+        CriteriaBuilder cb = em.getCriteriaBuilder();
+        CriteriaQuery<AttendanceV2AppealInfo> cq = cb.createQuery(AttendanceV2AppealInfo.class);
+        Root<AttendanceV2AppealInfo> root = cq.from(AttendanceV2AppealInfo.class);
+        Predicate p = cb.equal(root.get(AttendanceV2AppealInfo_.recordDateString), recordDateString);
+        p = cb.and(p, cb.equal(root.get(AttendanceV2AppealInfo_.userId), person));
+        return em.createQuery(cq.select(root).where(p)).getResultList();
+    }
+
+    /**
      * 查询指定人员指定日期范围和状态的申诉记录.
      *
      * @param person    人员 dn

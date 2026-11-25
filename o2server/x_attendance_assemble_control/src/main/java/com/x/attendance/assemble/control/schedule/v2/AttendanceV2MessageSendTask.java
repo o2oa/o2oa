@@ -1,6 +1,7 @@
 package com.x.attendance.assemble.control.schedule.v2;
 
 import com.x.attendance.assemble.control.Business;
+import com.x.attendance.assemble.control.jaxrs.v2.WoGroupShift;
 import com.x.attendance.entity.v2.*;
 import com.x.base.core.container.EntityManagerContainer;
 import com.x.base.core.container.factory.EntityManagerContainerFactory;
@@ -35,17 +36,18 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
             logger.debug("======================新版考勤消息发送定时器开始执行==============================");
         }
         try (EntityManagerContainer emc = EntityManagerContainerFactory.instance().create()) {
-            List<AttendanceV2Config> list = emc.listAll(AttendanceV2Config.class);
-            AttendanceV2Config config;
-            if (list != null && !list.isEmpty()) {
-                config = list.get(0);
-            } else {
-                config = new AttendanceV2Config();
-            }
+//            List<AttendanceV2Config> list = emc.listAll(AttendanceV2Config.class);
+//            AttendanceV2Config config;
+//            if (list != null && !list.isEmpty()) {
+//                config = list.get(0);
+//            } else {
+//                config = new AttendanceV2Config();
+//            }
             // 异常数据每天提醒
-            exceptionMsgAlert(emc, config);
+//            exceptionMsgAlert(emc, config);
+            exceptionMsgAlertNew(emc);
             // 打卡消息提醒
-            alertCheckinMessage(emc, config);
+            alertCheckinMessage(emc);
         }
         if (logger.isDebugEnabled()) {
             logger.debug("======================新版考勤消息发送定时器执行完成==============================");
@@ -57,11 +59,11 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
      *
      * @param emc
      */
-    private void alertCheckinMessage(EntityManagerContainer emc, AttendanceV2Config config) {
-        // 启用消息
-        if (!BooleanUtils.isTrue(config.getCheckInAlertEnable())) {
-            return;
-        }
+    private void alertCheckinMessage(EntityManagerContainer emc) {
+//        // 启用消息
+//        if (!BooleanUtils.isTrue(config.getCheckInAlertEnable())) {
+//            return;
+//        }
         try {
             Business business = new Business(emc);
             Date now = new Date();
@@ -133,47 +135,66 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
 
     /**
      * 异常数据提醒
-     *
-     * @param emc
      */
-    private void exceptionMsgAlert(EntityManagerContainer emc, AttendanceV2Config config) {
+    private void exceptionMsgAlertNew(EntityManagerContainer emc) {
         try {
-            // 异常消息提醒
-            if (!BooleanUtils.isTrue(config.getAppealEnable()) || !BooleanUtils.isTrue(config.getExceptionAlertEnable())) {
+            Business business = new Business(emc);
+            List<AttendanceV2Group> groups = emc.listAll(AttendanceV2Group.class);
+            if (groups == null || groups.isEmpty()) {
                 return;
             }
-            String date = config.getExceptionAlertDate();
-            String time = config.getExceptionAlertTime();
-            if (StringUtils.isEmpty(time)) {
-                time = "09:30"; // 默认 9 点半 执行
+            for (AttendanceV2Group group: groups) {
+                // 无效考勤组
+                if (group.getStatus() == AttendanceV2Group.status_auto) {
+                    continue;
+                }
+                if (!group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Fixed)
+                    && !group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Arrangement)) {
+                    continue;
+                }
+                // 新配置
+                if (!BooleanUtils.isTrue(group.getExceptionAlertEnable())) {
+                    continue;
+                }
+
+                String date = group.getExceptionAlertDate();
+                String time = group.getExceptionAlertTime();
+                if (StringUtils.isEmpty(time)) {
+                    time = "09:30"; // 默认 9 点半 执行
+                }
+                Date now = new Date();
+                String today = DateTools.format(now, DateTools.format_yyyyMMdd);
+                Date alertTime = DateTools.parse(today + " " + time, DateTools.format_yyyyMMddHHmm);
+                if (today.equals(date) || alertTime.after(now)) { // 今天已经提醒过了 或者 时间没到
+                    continue;
+                }
+                logger.info("开始发送异常数据提醒，当前时间：{} , 异常数据提醒时间：{}", now.toString(), alertTime.toString());
+                for (String person : group.getTrueParticipantList()) {
+                    WoGroupShift woGroupShift = business.getAttendanceV2ManagerFactory()
+                            .getGroupShiftByPersonDate(person, today);
+                    AttendanceV2Shift shift = woGroupShift.getShift();
+                    if (shift == null) { // 没有班次对象 不需要发送消息
+                        continue;
+                    }
+                    // send exception message alert to person
+                    sendExceptionMsgAlertNew(emc, group.getExceptionAlertDateNumber(), person);
+                }
+                // 更新配置 today 表示已经发送过提醒
+                group.setExceptionAlertDate(today);
+                emc.beginTransaction(AttendanceV2Config.class);
+                emc.persist(group, CheckPersistType.all);
+                emc.commit();
             }
-            Date now = new Date();
-            String today = DateTools.format(now, DateTools.format_yyyyMMdd);
-            Date alertTime = DateTools.parse(today + " " + time, DateTools.format_yyyyMMddHHmm);
-            if (today.equals(date) || alertTime.after(now)) { // 今天已经提醒过了 或者 时间没到
-                return;
-            }
-            logger.info("开始发送异常数据提醒，当前时间：{} , 异常数据提醒时间：{}", now.toString(), alertTime.toString());
-            sendExceptionMsgAlert(emc, config);
-            // 更新配置 today 表示已经发送过提醒
-            config.setExceptionAlertDate(today);
-            emc.beginTransaction(AttendanceV2Config.class);
-            emc.persist(config, CheckPersistType.all);
-            emc.commit();
         } catch (Exception e) {
             logger.error(e);
         }
     }
-
-
     /**
      * 发送异常数据提醒
      */
-    private void sendExceptionMsgAlert(EntityManagerContainer emc, AttendanceV2Config config) {
+    private void sendExceptionMsgAlertNew(EntityManagerContainer emc, Integer dateNumber, String person) {
         try {
             Business business = new Business(emc);
-            //
-            Integer dateNumber = config.getExceptionAlertDateNumber();
             if (dateNumber == null || dateNumber < 0 ) {
                 dateNumber = 1; // 默认提醒前一天的异常数据
             }
@@ -184,24 +205,91 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
                 yesterday = DateTools.addDay(new Date(), -(dateNumber));
             }
             String yesterdayString = DateTools.format(yesterday, DateTools.format_yyyyMMdd);
-            List<AttendanceV2AppealInfo> list = business.getAttendanceV2ManagerFactory().listAppealInfoWithRecordDateString(yesterdayString);
+            List<AttendanceV2AppealInfo> list = business.getAttendanceV2ManagerFactory().listAppealInfoWithRecordDateStringAndPerson(yesterdayString, person);
             if (list == null || list.isEmpty()) {
                 return;
             }
-            Map<String, List<AttendanceV2AppealInfo>> map = list.stream().collect(Collectors.groupingBy(AttendanceV2AppealInfo::getUserId));
-            for (Map.Entry<String, List<AttendanceV2AppealInfo>> entry : map.entrySet()) {
-                List<AttendanceV2AppealInfo> appealInfoList = entry.getValue();
-                if (appealInfoList != null && !appealInfoList.isEmpty()) {
-                    String title = "您有" + appealInfoList.size() + "条异常打卡数据产生，请及时处理！";
-                    MessageConnector.send(MessageConnector.TYPE_ATTENDANCE_CHECK_IN_EXCEPTION, title, entry.getKey(), appealInfoList.get(0));
-                    if (logger.isDebugEnabled()) {
-                        logger.debug("发送异常数据提醒消息，person: {}", entry.getKey());
-                    }
-                }
+            String title = "您有" + list.size() + "条异常打卡数据产生，请及时处理！";
+            MessageConnector.send(MessageConnector.TYPE_ATTENDANCE_CHECK_IN_EXCEPTION, title, person, list.get(0));
+            if (logger.isDebugEnabled()) {
+                logger.debug("发送异常数据提醒消息，person: {}", person);
             }
-
         } catch (Exception e) {
             logger.error(e);
         }
     }
+
+//    /**
+//     * 异常数据提醒
+//     *
+//     * @param emc
+//     */
+//    private void exceptionMsgAlert(EntityManagerContainer emc, AttendanceV2Config config) {
+//        try {
+//            // 异常消息提醒
+//            if (!BooleanUtils.isTrue(config.getAppealEnable()) || !BooleanUtils.isTrue(config.getExceptionAlertEnable())) {
+//                return;
+//            }
+//            String date = config.getExceptionAlertDate();
+//            String time = config.getExceptionAlertTime();
+//            if (StringUtils.isEmpty(time)) {
+//                time = "09:30"; // 默认 9 点半 执行
+//            }
+//            Date now = new Date();
+//            String today = DateTools.format(now, DateTools.format_yyyyMMdd);
+//            Date alertTime = DateTools.parse(today + " " + time, DateTools.format_yyyyMMddHHmm);
+//            if (today.equals(date) || alertTime.after(now)) { // 今天已经提醒过了 或者 时间没到
+//                return;
+//            }
+//            logger.info("开始发送异常数据提醒，当前时间：{} , 异常数据提醒时间：{}", now.toString(), alertTime.toString());
+//            sendExceptionMsgAlert(emc, config);
+//            // 更新配置 today 表示已经发送过提醒
+//            config.setExceptionAlertDate(today);
+//            emc.beginTransaction(AttendanceV2Config.class);
+//            emc.persist(config, CheckPersistType.all);
+//            emc.commit();
+//        } catch (Exception e) {
+//            logger.error(e);
+//        }
+//    }
+//
+//
+//    /**
+//     * 发送异常数据提醒
+//     */
+//    private void sendExceptionMsgAlert(EntityManagerContainer emc, AttendanceV2Config config) {
+//        try {
+//            Business business = new Business(emc);
+//            //
+//            Integer dateNumber = config.getExceptionAlertDateNumber();
+//            if (dateNumber == null || dateNumber < 0 ) {
+//                dateNumber = 1; // 默认提醒前一天的异常数据
+//            }
+//            Date yesterday;
+//            if (dateNumber == 0) {
+//                yesterday = new Date();
+//            } else {
+//                yesterday = DateTools.addDay(new Date(), -(dateNumber));
+//            }
+//            String yesterdayString = DateTools.format(yesterday, DateTools.format_yyyyMMdd);
+//            List<AttendanceV2AppealInfo> list = business.getAttendanceV2ManagerFactory().listAppealInfoWithRecordDateString(yesterdayString);
+//            if (list == null || list.isEmpty()) {
+//                return;
+//            }
+//            Map<String, List<AttendanceV2AppealInfo>> map = list.stream().collect(Collectors.groupingBy(AttendanceV2AppealInfo::getUserId));
+//            for (Map.Entry<String, List<AttendanceV2AppealInfo>> entry : map.entrySet()) {
+//                List<AttendanceV2AppealInfo> appealInfoList = entry.getValue();
+//                if (appealInfoList != null && !appealInfoList.isEmpty()) {
+//                    String title = "您有" + appealInfoList.size() + "条异常打卡数据产生，请及时处理！";
+//                    MessageConnector.send(MessageConnector.TYPE_ATTENDANCE_CHECK_IN_EXCEPTION, title, entry.getKey(), appealInfoList.get(0));
+//                    if (logger.isDebugEnabled()) {
+//                        logger.debug("发送异常数据提醒消息，person: {}", entry.getKey());
+//                    }
+//                }
+//            }
+//
+//        } catch (Exception e) {
+//            logger.error(e);
+//        }
+//    }
 }

@@ -1,18 +1,19 @@
 import { component as content } from "@o2oa/oovm";
 import { lp, o2 } from "@o2oa/component";
-import { getDutyUnitNames, isEmpty } from "../../../utils/common";
+import { getDutyUnitNames, isEmpty,isInt } from "../../../utils/common";
 import { groupAction, attendanceWorkPlaceV2Action, attendanceShiftAction } from "../../../utils/actions";
 import style from "./style.scope.css";
 import template from "./temp.html";
 import oInput from "../../../components/o-input";
 import oOrgPersonSelector from "../../../components/o-org-person-selector";
+import oTimePicker from "../../../components/o-time-picker";
 import selectShift from "../../shiftManager/selectShift";
 import addressSelector from "../../addressManager/addressSelector";
 
 export default content({
   style,
   template,
-  components: { oInput, oOrgPersonSelector, selectShift, addressSelector },
+  components: { oInput, oOrgPersonSelector, selectShift, addressSelector, oTimePicker },
   autoUpdate: true,
   bind() {
     return {
@@ -33,6 +34,13 @@ export default content({
         noNeedCheckInDateList: [], // 无需打卡的日期，如 2023-01-01.
         belongs: [], // 当前考勤组的管理范围
         belongOrgDn: "",
+
+        checkInAlertEnable: false, // 是否开启打卡提醒
+        checkInAlertOnDutyBeforeMinutes: 10, // 默认上班前 10 分钟
+        checkInAlertOffDutyAfterMinutes: 10, // 默认下班后 10 分钟 
+        exceptionAlertEnable: false, // 是否开启异常提醒
+        exceptionAlertDateNumber: 1,
+        exceptionAlertTime: "09:30",
       },
       units: [], // 控制组织选择的范围
       // 班次选择器使用
@@ -134,6 +142,8 @@ export default content({
         this.bind.form = group;
         if (this.bind.form.belongOrgDn) {
           this.bind.form.belongs = [this.bind.form.belongOrgDn];
+        } else {
+          this.bind.form.belongs = [];
         }
         if (group.workDateProperties) {
           // 处理成前端使用的对象 
@@ -627,6 +637,30 @@ export default content({
       myForm.status = 1;
     }
 
+    // 提醒
+    if (myForm.checkInAlertEnable === true) {
+      const onDutyBefore = myForm.checkInAlertOnDutyBeforeMinutes;
+      // 上班前提醒分钟数必须为整数且大于等于0 小于等于60
+      if (!isInt(onDutyBefore) || onDutyBefore < 0 || onDutyBefore > 60) {
+        o2.api.page.notice("上班前提醒分钟数必须为整数且大于等于0 小于等于60", "error");
+        return;
+      }
+      const offDutyAfter = myForm.checkInAlertOffDutyAfterMinutes;
+      // 下班后提醒分钟数必须为整数且大于等于0 小于等于60
+      if (!isInt(offDutyAfter) || offDutyAfter < 0 || offDutyAfter > 60) {
+        o2.api.page.notice("下班后提醒分钟数必须为整数且大于等于0 小于等于60", "error");
+        return;
+      }
+    }
+    myForm.exceptionAlertDateNumber = Number(myForm.exceptionAlertDateNumber) === 0 ? 0 : 1;
+    if (myForm.exceptionAlertEnable === true && myForm.exceptionAlertDateNumber === 0) {
+      const alertTimeMinutes = this.getTimeMinutes(myForm.exceptionAlertTime);
+      if (alertTimeMinutes < 18 * 60) {
+        o2.api.page.notice("异常打卡提醒选择当天时，提醒时间必须为18:00或之后", "error");
+        return;
+      }
+    }
+
     const result = await groupAction("createOrUpdate", myForm);
     console.log(result);
     if (callback && callback instanceof Function) {
@@ -637,5 +671,21 @@ export default content({
       this.close();
     }
 
+  },
+  getTimeMinutes(time) {
+    if (!time || !time.includes(":")) {
+      return 0;
+    }
+    const values = time.split(":");
+    return (Number(values[0]) || 0) * 60 + (Number(values[1]) || 0);
+  },
+  clickCheckInAlertEnable() {
+    this.bind.form.checkInAlertEnable = !this.bind.form.checkInAlertEnable;
+  },
+  clickExceptionAlertEnable() {
+    this.bind.form.exceptionAlertEnable = !this.bind.form.exceptionAlertEnable;
+  },
+   changeExceptionAlertDateNumber(e) {
+    this.bind.form.exceptionAlertDateNumber = Number(e.target.value) === 0 ? 0 : 1;
   },
 });
