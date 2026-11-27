@@ -34,6 +34,7 @@ export default content({
         noNeedCheckInDateList: [], // 无需打卡的日期，如 2023-01-01.
         belongs: [], // 当前考勤组的管理范围
         belongOrgDn: "",
+        unAlertPersonList:[], // 不接收打卡提醒的人员
 
         checkInAlertEnable: false, // 是否开启打卡提醒
         checkInAlertOnDutyBeforeMinutes: 10, // 默认上班前 10 分钟

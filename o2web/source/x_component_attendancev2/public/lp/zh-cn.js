@@ -230,6 +230,8 @@ MWF.xApplication.attendancev2.LP = {
     unParticipatesPlaceholder: "请点击选择无需参与考勤人员",
     groupBelongs: "所属管理公司｜组织",
     groupBelongsPlaceholder: "请点击选择所属管理公司｜组织",
+    unAlertPersonList: "无需提醒人员",
+    unAlertPersonListPlaceholder: "请点击选择无需提醒人员",
     assistAdminList: "协助管理员",
     assistAdminListPlaceholder: "请点击选择协助管理员",
     shift: "班次",

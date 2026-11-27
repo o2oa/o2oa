@@ -6,7 +6,8 @@
             <button class="close" @click="close"><i class="o2icon-icon_off"></i></button>
         </div>
         <div class="o2-form-content">
-            <o-input oo-prop="{'isRequried': true, 'label':$.lp.groupForm.title, 'placeholder':$.lp.groupForm.titlePlaceholder, 'value': $.form.groupName}"
+            <o-input
+                oo-prop="{'isRequried': true, 'label':$.lp.groupForm.title, 'placeholder':$.lp.groupForm.titlePlaceholder, 'value': $.form.groupName}"
                 oo-model="form.groupName"></o-input>
             <o-org-person-selector
                 oo-prop="{'isRequried': true, 'selectorTitle': $.lp.groupForm.participates, 'label':$.lp.groupForm.participates, 'placeholder': $.lp.groupForm.participatesPlaceholder, 'value': $.form.participateList,'units': $.units}"
@@ -15,45 +16,58 @@
                 oo-prop="{'selectorTitle': $.lp.groupForm.unParticipates, 'label':$.lp.groupForm.unParticipates, 'placeholder': $.lp.groupForm.unParticipatesPlaceholder, 'value': $.form.unParticipateList, 'units': $.units}"
                 oo-model="form.unParticipateList"></o-org-person-selector>
 
-             <o-org-person-selector
+            <o-org-person-selector
                 oo-prop="{'selectorTitle': $.lp.groupForm.groupBelongs, 'label':$.lp.groupForm.groupBelongs, 'placeholder': $.lp.groupForm.groupBelongsPlaceholder, 'value': $.form.belongs, 'units': $.units, 'count': 1, 'types': ['unit']}"
                 oo-model="form.belongs"></o-org-person-selector>
-            
-           <!-- 类型选择 -->
-           <div class="margin-top">
-                <div class="form-item-line-label" >
+
+            <!-- 类型选择 -->
+            <div class="margin-top">
+                <div class="form-item-line-label">
                     <span class="required">*</span>
                     {{$.lp.groupForm.checkType}}
                 </div>
                 <div style="display: flex; flex-wrap: wrap;">
-                    <div class="margin-left" style="display: flex;align-items: center;"  @click="this.clickChangeType('1')">
-                        <div class="o2-icon-14" id="checkTypeFix"><i class="{{ ($.form.checkType == '1' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i></div>
+                    <div class="margin-left" style="display: flex;align-items: center;"
+                        @click="this.clickChangeType('1')">
+                        <div class="o2-icon-14" id="checkTypeFix"><i
+                                class="{{ ($.form.checkType == '1' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i>
+                        </div>
                         <label style="margin: 5px;" for="checkTypeFix"> {{$.lp.groupForm.checkTypeFix}}</label>
                     </div>
-                    <div class="margin-left" style="display: flex;align-items: center;"  @click="this.clickChangeType('2')">
-                        <div class="o2-icon-14" id="checkTypeFree"><i class="{{ ($.form.checkType == '2' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i></div>
+                    <div class="margin-left" style="display: flex;align-items: center;"
+                        @click="this.clickChangeType('2')">
+                        <div class="o2-icon-14" id="checkTypeFree"><i
+                                class="{{ ($.form.checkType == '2' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i>
+                        </div>
                         <label style="margin: 5px;" for="checkTypeFree"> {{$.lp.groupForm.checkTypeFree}}</label>
                     </div>
-                    <div class="margin-left" style="display: flex;align-items: center;"  @click="this.clickChangeType('3')">
-                        <div class="o2-icon-14" id="checkTypeArrangement"><i class="{{ ($.form.checkType == '3' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i></div>
-                        <label style="margin: 5px;" for="checkTypeArrangement"> {{$.lp.groupForm.checkTypeArrangement}}</label>
+                    <div class="margin-left" style="display: flex;align-items: center;"
+                        @click="this.clickChangeType('3')">
+                        <div class="o2-icon-14" id="checkTypeArrangement"><i
+                                class="{{ ($.form.checkType == '3' ) ? 'o2icon-icon_xuanzhong primary_color' : 'o2icon-icon_quan'}}"></i>
+                        </div>
+                        <label style="margin: 5px;" for="checkTypeArrangement">
+                            {{$.lp.groupForm.checkTypeArrangement}}</label>
                     </div>
                 </div>
             </div>
             <!-- 考勤时间 固定班制 选择班次和打卡日子 -->
             <div class="margin-top" oo-if=" $.form.checkType == '1' ">
                 <div class="form-item-line">
-                    <div class="form-item-line-label" >
+                    <div class="form-item-line-label">
                         <span class="required">*</span>
                         {{$.lp.groupForm.time}}
                     </div>
                     <div class="form-item-line-content" style="text-align: right;">
-                        {{ ($.shiftSelector.shiftSelected && $.shiftSelector.shiftSelected.id) ? $.shiftSelector.shiftSelected.shiftName : $.lp.groupForm.shiftPlaceholder}}
-                        <span class="operator_link primary_color"  @click="this.openShiftSelect('all')">{{$.lp.groupForm.shiftChangeMultiple}}</span>
+                        {{ ($.shiftSelector.shiftSelected && $.shiftSelector.shiftSelected.id) ?
+                        $.shiftSelector.shiftSelected.shiftName : $.lp.groupForm.shiftPlaceholder}}
+                        <span class="operator_link primary_color"
+                            @click="this.openShiftSelect('all')">{{$.lp.groupForm.shiftChangeMultiple}}</span>
                     </div>
                 </div>
-                
-                <table width="100%" border="0" cellpadding="5" cellspacing="0" class="att_table margin-top" style="table-layout: fixed;">
+
+                <table width="100%" border="0" cellpadding="5" cellspacing="0" class="att_table margin-top"
+                    style="table-layout: fixed;">
                     <thead>
                         <th style="width: 24px;"> </th>
                         <th style="width: 42px;">{{$.lp.groupForm.tableThDay}}</th>
@@ -64,11 +78,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('monday')">
-                                <i class="{{ $.workDay.monday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.monday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Monday}}</td>
-                        <td>{{($.workDay.monday.shiftSelected && $.workDay.monday.shiftSelected.id) ? $.workDay.monday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.monday.shiftSelected && $.workDay.monday.shiftSelected.id) ?
+                            $.workDay.monday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('monday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -78,11 +94,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('tuesday')">
-                                <i class="{{ $.workDay.tuesday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.tuesday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Tuesday}}</td>
-                        <td>{{($.workDay.tuesday.shiftSelected && $.workDay.tuesday.shiftSelected.id) ? $.workDay.tuesday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.tuesday.shiftSelected && $.workDay.tuesday.shiftSelected.id) ?
+                            $.workDay.tuesday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('tuesday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -92,11 +110,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('wednesday')">
-                                <i class="{{ $.workDay.wednesday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.wednesday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Wednesday}}</td>
-                        <td>{{($.workDay.wednesday.shiftSelected && $.workDay.wednesday.shiftSelected.id) ? $.workDay.wednesday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.wednesday.shiftSelected && $.workDay.wednesday.shiftSelected.id) ?
+                            $.workDay.wednesday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('wednesday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -106,11 +126,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('thursday')">
-                                <i class="{{ $.workDay.thursday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.thursday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Thursday}}</td>
-                        <td>{{($.workDay.thursday.shiftSelected && $.workDay.thursday.shiftSelected.id) ? $.workDay.thursday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.thursday.shiftSelected && $.workDay.thursday.shiftSelected.id) ?
+                            $.workDay.thursday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('thursday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -120,11 +142,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('friday')">
-                                <i class="{{ $.workDay.friday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.friday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Friday}}</td>
-                        <td>{{($.workDay.friday.shiftSelected && $.workDay.friday.shiftSelected.id) ? $.workDay.friday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.friday.shiftSelected && $.workDay.friday.shiftSelected.id) ?
+                            $.workDay.friday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('friday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -134,11 +158,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('saturday')">
-                                <i class="{{ $.workDay.saturday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.saturday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Saturday}}</td>
-                        <td>{{($.workDay.saturday.shiftSelected && $.workDay.saturday.shiftSelected.id) ? $.workDay.saturday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.saturday.shiftSelected && $.workDay.saturday.shiftSelected.id) ?
+                            $.workDay.saturday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('saturday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -148,11 +174,13 @@
                     <tr style="background-color: transparent;">
                         <td>
                             <div class="o2-icon-14" @click="this.changeWorkDayChecked('sunday')">
-                                <i class="{{ $.workDay.sunday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
+                                <i
+                                    class="{{ $.workDay.sunday.checked ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}} "></i>
                             </div>
                         </td>
                         <td>{{$.lp.day.Sunday}}</td>
-                        <td>{{($.workDay.sunday.shiftSelected && $.workDay.sunday.shiftSelected.id) ? $.workDay.sunday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
+                        <td>{{($.workDay.sunday.shiftSelected && $.workDay.sunday.shiftSelected.id) ?
+                            $.workDay.sunday.shiftSelected.shiftName : $.lp.groupForm.shiftEmpty}}</td>
                         <td>
                             <span class="operator_link primary_color"
                                 @click="this.openShiftSelect('sunday')">{{$.lp.groupForm.shiftChange}}</span>
@@ -162,34 +190,38 @@
             </div>
             <!-- 考勤时间 自由工时的时候 选择打卡日子 -->
             <div class="margin-top" oo-if=" $.form.checkType == '2' ">
-                <div class="form-item-line-label" >
+                <div class="form-item-line-label">
                     <span class="required">*</span>
                     {{$.lp.groupForm.time}}
                 </div>
                 <div style="display: flex; flex-wrap: wrap;">
-                    <div class="margin-left" style="display: flex;align-items: center;" oo-each="$.days" oo-item="day" @click="this.selectDay(day.value)">
-                        <div class="o2-icon-14" id="{{'day_' + day.value.value}}"><i class="{{ ($.workDateList.indexOf(day.value.value) > -1) ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i></div>
+                    <div class="margin-left" style="display: flex;align-items: center;" oo-each="$.days" oo-item="day"
+                        @click="this.selectDay(day.value)">
+                        <div class="o2-icon-14" id="{{'day_' + day.value.value}}"><i
+                                class="{{ ($.workDateList.indexOf(day.value.value) > -1) ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                        </div>
                         <label style="margin: 5px;" for="{{'day_' + day.value.value}}">{{day.value.name}}</label>
                     </div>
-                    
+
                 </div>
             </div>
             <!-- 考勤时间 排班制的时候进行排班管理 -->
             <div class="margin-top" oo-if=" $.form.checkType == '3' ">
-                <div class="form-item-line-label" >
+                <div class="form-item-line-label">
                     <span class="required">*</span>
                     {{$.lp.groupForm.arrangementSettings}}
                     <div style="cursor: pointer; float: right;" @click="startSchedule">
-                        <span class="operator_link primary_color margin-right" >{{$.lp.groupForm.arrangementEditTitle}}</span>
+                        <span
+                            class="operator_link primary_color margin-right">{{$.lp.groupForm.arrangementEditTitle}}</span>
                     </div>
                 </div>
             </div>
             <!-- 工作场所 -->
             <div class="margin-top">
-                <div class="form-item-line-label" >
+                <div class="form-item-line-label">
                     {{$.lp.groupForm.workPlace}}
                     <div style="cursor: pointer;float: right;" @click="openWorkPlaceSelector">
-                        <span class="operator_link primary_color margin-right" >{{$.lp.choose}}</span>
+                        <span class="operator_link primary_color margin-right">{{$.lp.choose}}</span>
                         <i class="o2icon-icon_zengjia_blue2_click primary_color"></i>
                     </div>
                 </div>
@@ -210,7 +242,8 @@
                             <th>{{$.lp.workAddressName}}</th>
                             <th style="width: 20%;">{{$.lp.workAddressRange}}</th>
                         </thead>
-                        <tr oo-each="$.workPlaceSelector.workAddressSelected" oo-item="workPlace" style="background-color: transparent;">
+                        <tr oo-each="$.workPlaceSelector.workAddressSelected" oo-item="workPlace"
+                            style="background-color: transparent;">
                             <td>
                                 {{workPlace.value.placeName}}
                             </td>
@@ -223,43 +256,47 @@
             </div>
             <!-- 外勤打卡 -->
             <div class="form-item-line margin-top">
-                <div class="form-item-line-label" >
+                <div class="form-item-line-label">
                     {{$.lp.groupForm.fieldWork}}
                 </div>
                 <div style="display: flex;flex-direction: column; width: 320px;">
                     <div class="margin-top margin-left flex" @click="clickAllowFieldWork">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.allowFieldWork ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.allowFieldWork ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >{{$.lp.groupForm.allowFieldWork}}</label>
+                        <label style="margin: 5px;">{{$.lp.groupForm.allowFieldWork}}</label>
                     </div>
                     <div class="margin-top margin-left flex" @click="clickRequiredFieldWorkRemarks">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.requiredFieldWorkRemarks ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.requiredFieldWorkRemarks ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >{{$.lp.groupForm.requiredFieldWorkRemarks}}</label>
+                        <label style="margin: 5px;">{{$.lp.groupForm.requiredFieldWorkRemarks}}</label>
                     </div>
                     <div class="margin-top margin-left flex" @click="clickRequiredFieldWorkPhoto">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.requiredFieldWorkPhoto ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.requiredFieldWorkPhoto ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >{{$.lp.groupForm.requiredFieldWorkPhoto}}</label>
+                        <label style="margin: 5px;">{{$.lp.groupForm.requiredFieldWorkPhoto}}</label>
                     </div>
 
                     <div class="margin-top margin-left flex" @click="clickFieldWorkMarkError">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.fieldWorkMarkError ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.fieldWorkMarkError ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >{{$.lp.groupForm.fieldWorkMarkError}}</label>
+                        <label style="margin: 5px;">{{$.lp.groupForm.fieldWorkMarkError}}</label>
                     </div>
                 </div>
             </div>
             <!-- 必须打卡的日期 -->
             <div class="  margin-top">
-                <div class="o-input-item-label" >
+                <div class="o-input-item-label">
                     {{$.lp.groupForm.requiredCheckInDate}}
                     <div style="float: right;" id="requiredDateSelector">
-                        <span class="operator_link primary_color margin-right" >{{$.lp.add}}</span>
+                        <span class="operator_link primary_color margin-right">{{$.lp.add}}</span>
                         <i class="o2icon-icon_zengjia_blue2_click primary_color"></i>
                     </div>
                 </div>
@@ -269,17 +306,22 @@
                             <th>{{$.lp.groupForm.requiredCheckInDateThDate}}</th>
                             <th>{{$.lp.groupForm.requiredCheckInDateThShift}}</th>
                             <th>{{$.lp.groupForm.requiredCheckInDateThCycle}}</th>
-                            <th  >{{$.lp.operate}}</th>
+                            <th>{{$.lp.operate}}</th>
                         </thead>
-                        <tr oo-each="$.requiredCheckInDateForTableList" oo-item="rDate" style="background-color: transparent;">
+                        <tr oo-each="$.requiredCheckInDateForTableList" oo-item="rDate"
+                            style="background-color: transparent;">
                             <td>
                                 {{rDate.value.date}}
                             </td>
-                            <td>{{ ($.form.checkType === '1') ? ( (rDate.value.shift) ? rDate.value.shift.shiftName : $.lp.dateCycle.none ) : $.lp.groupForm.checkTypeFree }}</td>
+                            <td>{{ ($.form.checkType === '1') ? ( (rDate.value.shift) ? rDate.value.shift.shiftName :
+                                $.lp.dateCycle.none ) : $.lp.groupForm.checkTypeFree }}</td>
                             <td>
-                                
-                                <select name="{{ 'o2-selector-name-' + rDate.value.date  }}"  id="{{ 'o2-selector-' + rDate.value.date  }}" @change="chooseDateCycleItem2">
-                                    <option oo-each="$.dateCycleList" oo-item="cycle" value="{{cycle.value.value}}"  .selected="(rDate.value.cycle && cycle.value.value === rDate.value.cycle.value)" >{{ cycle.value.name }} </option>
+
+                                <select name="{{ 'o2-selector-name-' + rDate.value.date  }}"
+                                    id="{{ 'o2-selector-' + rDate.value.date  }}" @change="chooseDateCycleItem2">
+                                    <option oo-each="$.dateCycleList" oo-item="cycle" value="{{cycle.value.value}}"
+                                        .selected="(rDate.value.cycle && cycle.value.value === rDate.value.cycle.value)">
+                                        {{ cycle.value.name }} </option>
                                 </select>
                             </td>
                             <td>
@@ -294,10 +336,10 @@
             </div>
             <!-- 无需打卡的日期 -->
             <div class="  margin-top ">
-                <div class="o-input-item-label" >
+                <div class="o-input-item-label">
                     {{$.lp.groupForm.noNeedCheckInDate}}
                     <div style="float: right;" id="noNeedDateSelector">
-                        <span class="operator_link primary_color margin-right" >{{$.lp.add}}</span>
+                        <span class="operator_link primary_color margin-right">{{$.lp.add}}</span>
                         <i class="o2icon-icon_zengjia_blue2_click primary_color"></i>
                     </div>
                 </div>
@@ -307,17 +349,21 @@
                             <th>{{$.lp.groupForm.requiredCheckInDateThDate}}</th>
                             <th>{{$.lp.groupForm.requiredCheckInDateThShift}}</th>
                             <th>{{$.lp.groupForm.requiredCheckInDateThCycle}}</th>
-                            <th  >{{$.lp.operate}}</th>
+                            <th>{{$.lp.operate}}</th>
                         </thead>
                         <!-- 周一 -->
-                        <tr oo-each="$.noNeedCheckInDateForTableList" oo-item="rDate" style="background-color: transparent;">
+                        <tr oo-each="$.noNeedCheckInDateForTableList" oo-item="rDate"
+                            style="background-color: transparent;">
                             <td>
                                 {{rDate.value.date}}
                             </td>
                             <td>{{ $.lp.groupForm.shiftEmpty }}</td>
                             <td>
-                                <select name="{{ 'o2-noNeed-name-' + rDate.value.date  }}"  id="{{ 'o2-noNeed-' + rDate.value.date  }}" @change="noNeedDateChangeCycle">
-                                    <option oo-each="$.dateCycleList" oo-item="cycle" value="{{cycle.value.value}}"  .selected="(rDate.value.cycle && cycle.value.value === rDate.value.cycle.value)" >{{ cycle.value.name }} </option>
+                                <select name="{{ 'o2-noNeed-name-' + rDate.value.date  }}"
+                                    id="{{ 'o2-noNeed-' + rDate.value.date  }}" @change="noNeedDateChangeCycle">
+                                    <option oo-each="$.dateCycleList" oo-item="cycle" value="{{cycle.value.value}}"
+                                        .selected="(rDate.value.cycle && cycle.value.value === rDate.value.cycle.value)">
+                                        {{ cycle.value.name }} </option>
                                 </select>
                             </td>
                             <td>
@@ -330,40 +376,49 @@
             </div>
 
             <!-- 提醒相关的配置 -->
-             <div class="margin-top">
-                <div class="form-item-line-label" >
+            <div class="margin-top">
+                <div class="form-item-line-label">
                     提醒配置
                 </div>
                 <div class="padding-bottom">
                     <!-- 打卡提醒 -->
                     <div class="margin-top margin-left flex" @click="clickCheckInAlertEnable">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.checkInAlertEnable ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.checkInAlertEnable ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >
+                        <label style="margin: 5px;">
                             是否启用打卡提醒 (上班前
-                            <input class="config-form-input" oo-model="form.checkInAlertOnDutyBeforeMinutes" name="checkInAlertOnDutyBeforeMinutes" type="text">
+                            <input class="config-form-input" oo-model="form.checkInAlertOnDutyBeforeMinutes"
+                                name="checkInAlertOnDutyBeforeMinutes" type="text">
                             分钟、下班后
-                            <input class="config-form-input" oo-model="form.checkInAlertOffDutyAfterMinutes" name="checkInAlertOffDutyAfterMinutes" type="text">
+                            <input class="config-form-input" oo-model="form.checkInAlertOffDutyAfterMinutes"
+                                name="checkInAlertOffDutyAfterMinutes" type="text">
                             分钟会收到提醒消息，不要忘记打卡)
                         </label>
                     </div>
                     <!-- 异常打卡提醒 -->
                     <div class="margin-top margin-left flex" @click="clickExceptionAlertEnable">
                         <div class="o2-icon-14">
-                            <i class="{{ $.form.exceptionAlertEnable ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
+                            <i
+                                class="{{ $.form.exceptionAlertEnable ? 'o2icon-icon__ok2_click_b primary_color' : 'o2icon-icon_quan'}}"></i>
                         </div>
-                        <label style="margin: 5px;" >
-                            {{$.lp.config.exceptionAlertEnable}} 
-                            <select class="config-form-select" name="exceptionAlertDateNumber" @change="changeExceptionAlertDateNumber">
+                        <label style="margin: 5px;">
+                            {{$.lp.config.exceptionAlertEnable}}
+                            <select class="config-form-select" name="exceptionAlertDateNumber"
+                                @change="changeExceptionAlertDateNumber">
                                 <option value="0" .selected="($.form.exceptionAlertDateNumber == 0)">当天</option>
                                 <option value="1" .selected="($.form.exceptionAlertDateNumber == 1)">次日</option>
                             </select>
-                            <o-time-picker oo-prop="{'value': $.form.exceptionAlertTime, 'key': 'form.exceptionAlertTime'}"></o-time-picker>
-                            {{$.lp.config.exceptionAlertEnableTime2}} 
+                            <o-time-picker
+                                oo-prop="{'value': $.form.exceptionAlertTime, 'key': 'form.exceptionAlertTime'}"></o-time-picker>
+                            {{$.lp.config.exceptionAlertEnableTime2}}
                         </label>
                     </div>
                 </div>
+                <o-org-person-selector
+                    oo-prop="{'selectorTitle': $.lp.groupForm.unAlertPersonList, 'label':$.lp.groupForm.unAlertPersonList, 'placeholder': $.lp.groupForm.unAlertPersonListPlaceholder, 'value': $.form.unAlertPersonList, 'units': $.units, 'types': ['identity']}"
+                    oo-model="form.unAlertPersonList"></o-org-person-selector>
             </div>
 
         </div>
@@ -376,7 +431,7 @@
     </div>
 
     <!-- 班次选择器 -->
-    <select-shift oo-prop="$.shiftSelector" oo-if="$.shiftSelectorOpen" ></select-shift>
+    <select-shift oo-prop="$.shiftSelector" oo-if="$.shiftSelectorOpen"></select-shift>
     <!-- 工作场所选择器 -->
     <address-selector oo-prop="$.workPlaceSelector" oo-if="$.workPlaceSelectorOpen"></address-selector>
     <div id="scheduleFom"></div>
