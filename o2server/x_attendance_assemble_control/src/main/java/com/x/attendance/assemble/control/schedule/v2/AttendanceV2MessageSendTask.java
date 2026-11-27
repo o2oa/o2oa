@@ -11,6 +11,8 @@ import com.x.base.core.project.logger.LoggerFactory;
 import com.x.base.core.project.message.MessageConnector;
 import com.x.base.core.project.schedule.AbstractJob;
 import com.x.base.core.project.tools.DateTools;
+import java.util.Collections;
+import java.util.Optional;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.quartz.JobExecutionContext;
@@ -169,7 +171,15 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
                     continue;
                 }
                 logger.info("开始发送异常数据提醒，当前时间：{} , 异常数据提醒时间：{}", now.toString(), alertTime.toString());
+                List<String> unAlertPersonList = Optional.ofNullable(group.getUnAlertPersonList())
+                        .orElse(Collections.emptyList());
                 for (String person : group.getTrueParticipantList()) {
+                    if (!unAlertPersonList.isEmpty() && unAlertPersonList.contains(person)) {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("人员在无需提醒名单中 {}", person);
+                        }
+                        continue;
+                    }
                     WoGroupShift woGroupShift = business.getAttendanceV2ManagerFactory()
                             .getGroupShiftByPersonDate(person, today);
                     AttendanceV2Shift shift = woGroupShift.getShift();
@@ -181,7 +191,7 @@ public class AttendanceV2MessageSendTask extends AbstractJob {
                 }
                 // 更新配置 today 表示已经发送过提醒
                 group.setExceptionAlertDate(today);
-                emc.beginTransaction(AttendanceV2Config.class);
+                emc.beginTransaction(AttendanceV2Group.class);
                 emc.persist(group, CheckPersistType.all);
                 emc.commit();
             }

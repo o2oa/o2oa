@@ -245,6 +245,26 @@ public class AttendanceV2Group extends SliceJpaObject {
     @Column(length = length_32B, name = ColumnNamePrefix + exceptionAlertDate_FIELDNAME)
     private String exceptionAlertDate;
 
+    public static final String unAlertPersonList_FIELDNAME = "unAlertPersonList";
+    @FieldDescribe("无需提醒的人员.")
+    @PersistentCollection(fetch = FetchType.EAGER)
+    @OrderColumn(name = ORDERCOLUMNCOLUMN)
+    @ContainerTable(name = TABLE + ContainerTableNameMiddle
+                           + unAlertPersonList_FIELDNAME, joinIndex = @org.apache.openjpa.persistence.jdbc.Index(name =
+            TABLE + unAlertPersonList_FIELDNAME + JoinIndexNameSuffix))
+    @ElementColumn(name = ColumnNamePrefix + unAlertPersonList_FIELDNAME)
+    @ElementIndex(name = TABLE + unAlertPersonList_FIELDNAME + ElementIndexNameSuffix)
+    private List<String> unAlertPersonList; // 无需提醒的人员 只有人员
+
+
+    public List<String> getUnAlertPersonList() {
+        return unAlertPersonList;
+    }
+
+    public void setUnAlertPersonList(List<String> unAlertPersonList) {
+        this.unAlertPersonList = unAlertPersonList;
+    }
+
     public Boolean getExceptionAlertEnable() {
         return exceptionAlertEnable;
     }

@@ -74,26 +74,49 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
             }
             List<AttendanceV2Group> groups = emc.listAll(AttendanceV2Group.class);
             if (groups == null || groups.isEmpty()) {
+                if (logger.isDebugEnabled()) {
+                    logger.debug("groups：为空");
+                }
                 return;
             }
             for (AttendanceV2Group group : groups) {
                 // 无效考勤组
                 if (group.getStatus() == AttendanceV2Group.status_auto) {
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("无效考勤组");
+                    }
                     continue;
                 }
                 if (!group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Fixed)
                     && !group.getCheckType().equals(AttendanceV2Group.CHECKTYPE_Arrangement)) {
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("考勤组 类型不对");
+                    }
                     continue;
                 }
                 // 新配置
                 if (!BooleanUtils.isTrue(group.getCheckInAlertEnable())) {
+                    if (logger.isDebugEnabled()) {
+                        logger.debug("考勤组 提醒配置未启用");
+                    }
                     continue;
                 }
+                List<String> unAlertPersonList = Optional.ofNullable(group.getUnAlertPersonList())
+                        .orElse(Collections.emptyList());
                 for (String person : group.getTrueParticipantList()) {
+                    if (!unAlertPersonList.isEmpty() && unAlertPersonList.contains(person)) {
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("人员在无需提醒名单中 {}", person);
+                        }
+                        continue;
+                    }
                     WoGroupShift woGroupShift = business.getAttendanceV2ManagerFactory()
                             .getGroupShiftByPersonDate(person, today);
                     AttendanceV2Shift shift = woGroupShift.getShift();
                     if (shift == null) { // 没有班次对象 不需要发送消息
+                        if (logger.isDebugEnabled()) {
+                            logger.debug("人员没有班次信息 {}", person);
+                        }
                         continue;
                     }
                     List<AttendanceV2ShiftCheckTime> timeList = Optional.ofNullable(
@@ -136,6 +159,8 @@ public class AttendanceV2TodayMessageDataGenerateTask extends AbstractJob {
                     }
                 }
             }
+            logger.info(
+                    "======================新版考勤消息生成定时器执行完成！！！=============================");
         }
     }
 
