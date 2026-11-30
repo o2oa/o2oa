@@ -616,7 +616,9 @@ MWF.xApplication.attendancev2.LP = {
     startProcessNoConfigError: "没有配置申诉流程，无法启动流程！",
     notfoundJobError: "没有找到对应的流程数据，是否还原当前的数据状态？",
     dealAppeal: "处理",
+    dealResetAppeal: "还原",
     confirmDealAppeal: "确认要把这条数据设置为正常？",
+    confirmDealResetAppeal: "确认要把这条数据还原为异常？",
   },
 
   // 原始打卡记录

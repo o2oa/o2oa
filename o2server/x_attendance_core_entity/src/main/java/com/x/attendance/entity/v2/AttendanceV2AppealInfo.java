@@ -135,6 +135,34 @@ public class AttendanceV2AppealInfo  extends SliceJpaObject {
     private Boolean sendStatus = false;
 
 
+    public static final String lastChangeRecord_FIELDNAME = "lastChangeRecord";
+    @Lob
+    @Basic(fetch = FetchType.LAZY)
+    @FieldDescribe("recordId对应的考勤记录对象的最后一次历史变更记录")
+    @Column( length = JpaObject.length_1K, name = ColumnNamePrefix + lastChangeRecord_FIELDNAME)
+    private String lastChangeRecord;
+
+    public static final String lastChangeStatus_FIELDNAME = "lastChangeStatus";
+    @FieldDescribe("历史变更状态")
+    @Column( name = ColumnNamePrefix + lastChangeStatus_FIELDNAME)
+    private Integer lastChangeStatus;
+
+    public Integer getLastChangeStatus() {
+        return lastChangeStatus;
+    }
+
+    public void setLastChangeStatus(Integer lastChangeStatus) {
+        this.lastChangeStatus = lastChangeStatus;
+    }
+
+    public String getLastChangeRecord() {
+        return lastChangeRecord;
+    }
+
+    public void setLastChangeRecord(String lastChangeRecord) {
+        this.lastChangeRecord = lastChangeRecord;
+    }
+
     public String getRecordId() {
         return recordId;
     }

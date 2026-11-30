@@ -150,11 +150,12 @@ export default content({
       } else if (appeal.status === 3) {
         return lp.appeal.status3;
       } else if (appeal.status === 4) {
-        let name = appeal.updateStatusAdminPerson;
-        if (name && name.indexOf("@") > -1) {
-          name =  name.split("@")[0];
-        }
-        return lp.appeal.status4 +" ["+ name + "]";
+        // let name = appeal.updateStatusAdminPerson;
+        // if (name && name.indexOf("@") > -1) {
+        //   name =  name.split("@")[0];
+        // }
+        // return lp.appeal.status4 +" ["+ name + "]";
+        return lp.appeal.status4 ;
       } else if (appeal.status === 5) {
         return lp.appeal.status5;
       }
@@ -185,5 +186,28 @@ export default content({
       this.loadAppealList();
     }
   },
-     
+  // 还原
+  clickDealResetAppeal(appeal) {
+    var _self = this;
+    o2.api.page.confirm(
+      "warn",
+      lp.alert,
+      lp.appeal.confirmDealResetAppeal,
+      300,
+      100,
+      function () {
+        _self.dealResetAppeal(appeal.id);
+        this.close();
+      },
+      function () {
+        this.close();
+      }
+    );
+  },
+  async dealResetAppeal(id) {
+    if (id) {
+      await appealInfoAction("managerResetStatus", id);
+      this.loadAppealList();
+    }
+  },
 });

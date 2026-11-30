@@ -46,7 +46,11 @@
                  
                 <td>
                     <span class="operator_link_underline" oo-if="g.value.status === 0 || g.value.status === 5"
-                        @click="this.clickDealAppeal(g.value)">{{$.lp.appeal.dealAppeal}}</span>
+                        @click="this.clickDealAppeal(g.value)">{{$.lp.appeal.dealAppeal}}
+                    </span>
+                    <span class="operator_link_underline" oo-if="g.value.status === 4"
+                        @click="this.clickDealResetAppeal(g.value)">{{$.lp.appeal.dealResetAppeal}}
+                    </span>
                    
                     
                 </td>
