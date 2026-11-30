@@ -113,11 +113,12 @@ export default content({
       } else if (appeal.status === 3) {
         return lp.appeal.status3;
       } else if (appeal.status === 4) {
-        let name = appeal.updateStatusAdminPerson;
-        if (name && name.indexOf("@") > -1) {
-          name =  name.split("@")[0];
-        }
-        return lp.appeal.status4 + " ["+ name + "]";
+        // let name = appeal.updateStatusAdminPerson;
+        // if (name && name.indexOf("@") > -1) {
+        //   name =  name.split("@")[0];
+        // }
+        // return lp.appeal.status4 + " ["+ name + "]";
+        return lp.appeal.status4;
       } else if (appeal.status === 5) {
         return lp.appeal.status5;
       }

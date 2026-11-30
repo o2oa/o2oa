@@ -110,6 +110,26 @@ public class AppealInfoAction extends StandardJaxrsAction {
     }
 
 
+
+    @JaxrsMethodDescribe(value = "管理员还原上次处理.", action = ActionResetStatusByAdmin.class)
+    @GET
+    @Path("{id}/manager/reset")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void managerResetStatus(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            @JaxrsParameterDescribe("申诉数据ID") @PathParam("id") String id) {
+        ActionResult<ActionResetStatusByAdmin.Wo> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionResetStatusByAdmin().execute(effectivePerson, id);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, null);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
+
     @JaxrsMethodDescribe(value = "申诉数据获取.", action = ActionGet.class)
     @GET
     @Path("{id}")
