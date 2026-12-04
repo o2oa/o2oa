@@ -20,7 +20,6 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     height: 100vh;
 }
 
@@ -30,11 +29,18 @@
     }
 }
 
+@supports (height: 100dvh) {
+    .mobile-page {
+        height: 100dvh;
+    }
+}
+
 .mobile-page .primary_color {
     color: var(--oo-color-main) !important;
 }
 
 .mobile-100 {
+    flex-shrink: 0;
     width: 100%;
     background: #FFFFFF;
     box-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.25);
@@ -86,29 +92,10 @@
 
 .mobile-main-body {
     flex: 1;
+    min-height: 0;
+    overflow-y: auto;
     background-color: var(--main-bg-color);
     width: 100%;
-}
-
-.mobile-statistic {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 16px; /* 行列间距 */
-    padding: 0.7rem;
-}
-
-.mobile-statistic-block-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 calc((100% - 32px) / 3);
-}
-
-.mobile-statistic-block-item .row-box {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
 }
 
 .item-record-status {
@@ -127,33 +114,6 @@
     font-size: 12px;
     line-height: 20px;
     text-align: center;
-}
-
-.mobile-statistic-block-item .statistic-label {
-    font-size: 14px;
-    color: #666666;
-    line-height: 20px;
-}
-
-.mobile-statistic-block-item .statistic-number {
-    font-size: 28px;
-    font-weight: bold;
-    color: #333333;
-    line-height: 32px;
-}
-
-.mobile-calendar {
-    width: 100%;
-    padding: 0;
-    border: 0;
-    box-shadow: 0 0 0 0;
-}
-
-.mobile-calendar .calendar-point {
-    color: var(--att-danger-color);
-    position: absolute;
-    font-size: 0.3rem;
-    margin-top: 8em;
 }
 
 .page-widget-attendance-item {

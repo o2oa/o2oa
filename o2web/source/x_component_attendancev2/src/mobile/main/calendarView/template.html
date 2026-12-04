@@ -1,93 +1,60 @@
 <div class="calendar">
-    <div class="mobile-statistic">
-        <!-- 出勤 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.attendance}}</div>
-            <div class="row-box  margin-top">
-                <div class="item-record-status record-status-normal"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.attendance}}</div>
+    <div class="month-calendar">
+        <div class="month-header">
+            <div class="month-title">{{$.calendarTitle}}</div>
+            <div class="month-actions">
+                <button type="button" class="month-today" @click="goToToday">今天</button>
+                <button type="button" class="month-arrow" aria-label="上个月" @click="this.changeMonth(-1)">
+                    <i class="o2icon-icon_arrow_left"></i>
+                </button>
+                <button type="button" class="month-arrow" aria-label="下个月" @click="this.changeMonth(1)">
+                    <i class="o2icon-icon_arrow_right"></i>
+                </button>
             </div>
         </div>
-
-        <!-- 缺卡 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.absenceTimes}}</div>
-            <div class="row-box  margin-top">
-                <div class="item-record-status record-status-nosign"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.nosignTimes}}</div>
-            </div>
-        </div>
-
-        <!-- 迟到 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.lateTimes}}</div>
-            <div class="row-box  margin-top">
-                <div class="item-record-status record-status-late"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.lateTimes}}</div>
-            </div>
-        </div>
-
-        <!-- 早退 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.leaveEarlierTimes}}</div>
-            <div class="row-box  margin-top">
-                <div class="item-record-status record-status-early"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.leaveEarlierTimes}}</div>
-            </div>
-        </div>
-
-        <!-- 请假 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.leaveDays}}</div>
-            <div class="row-box margin-top">
-                <div class="item-record-status record-status-leave"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.leaveDays}}</div>
-            </div>
-        </div>
-
-        <!-- 旷工 -->
-        <div class="mobile-statistic-block-item">
-            <div class="statistic-number">{{$.statistic.absenteeismDays}}</div>
-            <div class="row-box  margin-top">
-                <div class="item-record-status record-status-absenteeism"></div>
-                <div class="statistic-label">{{$.lp.myStatistic.absenteeismDays}}</div>
-            </div>
-        </div>
-
-        <!-- 外勤 -->
-<!--        <div class="mobile-statistic-block-item">-->
-<!--            <div class="statistic-number">{{$.statistic.fieldWorkTimes}}</div>-->
-<!--            <div class="row-box  margin-top">-->
-<!--                <div class="item-record-status record-status-fieldwork"></div>-->
-<!--                <div class="statistic-label">{{$.lp.myStatistic.fieldWorkTimes}}</div>-->
-<!--            </div>-->
-<!--        </div>-->
-    </div>
-    <oo-calendar
-            class="mobile-calendar"
-            mode="date"
-            value="{{$.defaultDate}}"
-            id="mobileAttendanceCalendar"
-            @viewchange="handleViewChange"
-            @change="handleDateChange"
-            >
-    </oo-calendar>
-
-    <div style="margin-top: 1em;">
-        <div oo-each="$.recordList" oo-item="record">
-            <div  style="display: flex; gap: 1rem; justify-content: space-between;" class="page-widget-attendance-item">
-                <div  class="calendar-item-title calendar-item-line">
-                    <div   style="width: 1em; height: 1em;" class="{{$m.formatRecordResultClass(record.value)}}"></div>
-                    <div  class="calendar-item-time">{{record.value.recordDate.substring(11, 16)}}</div>
-                    <div   style="flex: 1 1 0%; font-size: 1.125rem;"  class="line-text">{{ $m.formatRecordResult(record.value) }} {{ $m.formatAppealStatus(record.value.appealData) }} </div>
+        <div class="month-grid">
+            <div class="month-weekday" oo-each="$.weekdays" oo-item="weekday">{{weekday.value}}</div>
+            <div oo-each="$.days" oo-item="day"
+                 class="{{day.value.inMonth ? 'month-day' : 'month-day outside-month'}}"
+                 @click="this.handleDateChange(day.value.date)">
+                <div class="{{day.value.date === $.selectedDate ? 'month-day-number selected' : (day.value.date === $.today ? 'month-day-number today' : 'month-day-number')}}">
+                    {{day.value.number}}
                 </div>
-                <div  style="justify-content: space-between;" class="calendar-item-line">
-                    <div oo-if="record.value.checkInResult === 'Normal'" style="padding: 0.3em 0.5em; border-radius: var(--oo-default-radius); color: rgb(255, 255, 255)"></div>
-                    <div oo-else-if="record.value.appealData && record.value.appealData.jobId" @click="this.openJob(record.value.appealData.jobId, record.value.appealData.id)" style="padding: 0.3em 0.5em; border-radius: var(--oo-default-radius); color: rgb(255, 255, 255); background-color: var(--oo-color-success); cursor: pointer;"  >查看申诉</div>
-                    <div oo-else-if="$.appealEnable && record.value.appealData.status === 0"  style="padding: 0.3em 0.5em; border-radius: var(--oo-default-radius); color: rgb(255, 255, 255); background-color: var(--oo-color-main); cursor: pointer;"  @click="this.startProcess(record.value.appealData)">发起申诉</div>
+                <div oo-each="day.value.records" oo-item="entry" class="month-record">
+                    <div oo-if="entry.value.time" class="month-record-time">{{entry.value.time}}</div>
+                    <div oo-if="entry.value.status" class="month-record-status">{{entry.value.status}}</div>
                 </div>
             </div>
         </div>
     </div>
 
+    <div class="month-details record-card" oo-if="$.selectedDate">
+        <div class="record-card-header">
+            <h3 class="record-card-title">{{$.selectedDate}} 打卡明细</h3>
+        </div>
+        <div class="record-list">
+            <div oo-each="$.recordList" oo-item="record" class="{{record.value.lineClass}}">
+                <div class="record-time-column">
+                    <div class="record-plan-time">{{record.value.planTime}}</div>
+                    <div class="record-axis"></div>
+                </div>
+                <div class="record-content">
+                    <div class="record-info">
+                        <div class="record-main">{{record.value.checkInTypeText}}</div>
+                        <div class="{{record.value.statusClass}}">
+                            <span>{{record.value.resultText}}</span>
+                            <span oo-if="record.value.actualTime">（{{record.value.actualTime}}）</span>
+                            <span>{{ $m.formatAppealStatus(record.value.appealData) }}</span>
+                        </div>
+                    </div>
+                    <div class="record-actions" oo-if="record.value.checkInResult !== 'Normal' && record.value.appealData">
+                        <button type="button" class="record-action view-appeal" oo-if="record.value.appealData.jobId"
+                                @click="this.openJob(record.value.appealData.jobId, record.value.appealData.id)">查看申诉</button>
+                        <button type="button" class="record-action" oo-else-if="$.appealEnable && record.value.appealData.status === 0"
+                                @click="this.startProcess(record.value.appealData)">发起申诉</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
