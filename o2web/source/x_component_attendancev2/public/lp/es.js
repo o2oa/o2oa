@@ -496,6 +496,11 @@ MWF.xApplication.attendancev2.LP={
 		"startProcessNoConfigError": "No se ha configurado el proceso de apelación. ¡No se puede iniciar el proceso!",
 		"notfoundJobError": "No se encontraron datos de proceso correspondientes. ¿Desea restaurar el estado actual de los datos?",
 		"dealAppeal": "Tratamiento",
+		"scheduledTime": "Hora prevista",
+		"dealConfirm": "Confirmar",
+		"dealSubmitting": "Procesando…",
+		"invalidDealTime": "Selecciona una hora de fichaje válida",
+		"dealFailed": "No se pudo procesar la solicitud",
 		"confirmDealAppeal": "¿¿ confirmar que quiere establecer este dato a normal?"
 	},
 	"recordManagerTitle": "Registro original",

@@ -1,0 +1,64 @@
+.appeal-deal-mask {
+    position: fixed;
+    z-index: 200;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.35);
+}
+
+.appeal-deal-form {
+    width: 480px;
+    max-width: calc(100vw - 48px);
+    max-height: calc(100vh - 32px);
+    height: auto !important;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    background: #ffffff;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.22);
+}
+
+.appeal-deal-content {
+    width: auto !important;
+    height: auto !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 24px 28px 8px;
+    overflow: auto;
+}
+
+.appeal-deal-content p {
+    margin: 0 0 18px;
+}
+
+.appeal-deal-row {
+    display: grid;
+    grid-template-columns: minmax(92px, 1fr) minmax(0, 2fr);
+    gap: 18px;
+    align-items: center;
+    min-height: 34px;
+    margin-bottom: 14px;
+}
+
+.appeal-deal-row input {
+    width: 100%;
+    height: 34px;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: 1px solid #dddddd;
+    border-radius: 3px;
+}
+
+.appeal-deal-footer {
+    position: static !important;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 14px 20px 20px;
+}

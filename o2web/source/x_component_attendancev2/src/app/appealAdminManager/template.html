@@ -59,5 +59,33 @@
     </div>
     <!-- 分页组件 -->
     <o-pager oo-prop="$.pagerData"   @refresh-data="loadData"></o-pager>
-    <div class="form"></div>
+    <div class="appeal-deal-mask" oo-if="$.dealAppealVisible">
+        <div class="o2-form appeal-deal-form" role="dialog" aria-modal="true" aria-labelledby="appeal-deal-title">
+            <div class="o2-form-header">
+                <span class="title" id="appeal-deal-title">{{$.lp.appeal.dealAppeal}}</span>
+                <button type="button" class="close" aria-label="{{$.lp.cancel}}" @click="closeDealAppeal"><i class="o2icon-icon_off"></i></button>
+            </div>
+            <div class="o2-form-content appeal-deal-content">
+                <p>{{$.lp.appeal.confirmDealAppeal}}</p>
+                <div class="appeal-deal-row">
+                    <span>{{$.lp.appeal.dutyType}}</span>
+                    <span>{{$.dealAppealData.dutyType}}</span>
+                </div>
+                <div class="appeal-deal-row">
+                    <span>{{$.lp.appeal.scheduledTime}}</span>
+                    <span>{{$.dealAppealData.scheduledTime || '—'}}</span>
+                </div>
+                <div class="appeal-deal-row">
+                    <label for="appeal-deal-time">{{$.lp.appeal.recordTime}}</label>
+                    <!-- <input id="appeal-deal-time" type="time" oo-model="dealTime" /> -->
+                    <o-time-picker 
+                                oo-prop="{'placeholder': '', 'value': $.dealTime, 'key': 'dealTime'}" ></o-time-picker>
+                </div>
+            </div>
+            <div class="o2-form-footer appeal-deal-footer">
+                <button type="button" class="mainColor_bg" @click="submitDealAppeal">{{$.dealSubmitting ? $.lp.appeal.dealSubmitting : $.lp.appeal.dealConfirm}}</button>
+                <button type="button" class="lightColor_bg" @click="closeDealAppeal">{{$.lp.cancel}}</button>
+            </div>
+        </div>
+    </div>
 </div>

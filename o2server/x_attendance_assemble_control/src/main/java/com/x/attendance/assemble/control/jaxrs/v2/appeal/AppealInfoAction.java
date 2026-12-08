@@ -110,6 +110,25 @@ public class AppealInfoAction extends StandardJaxrsAction {
     }
 
 
+    @JaxrsMethodDescribe(value = "管理员处理异常数据.", action = ActionUpdateStatusByAdminPost.class)
+    @POST
+    @Path("manager/status")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void managerSetNormalPost(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            JsonElement jsonElement) {
+        ActionResult<ActionUpdateStatusByAdminPost.Wo> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionUpdateStatusByAdminPost().execute(effectivePerson, jsonElement);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, jsonElement);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
+
 
     @JaxrsMethodDescribe(value = "管理员还原上次处理.", action = ActionResetStatusByAdmin.class)
     @GET

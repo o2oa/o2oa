@@ -40,20 +40,25 @@ public class ActionResetStatusByAdmin extends BaseAction {
       if (info == null) {
         throw new ExceptionNotExistObject("数据不存在，" + id);
       }
-      emc.beginTransaction(AttendanceV2AppealInfo.class);
-      info.setStatus(info.getLastChangeStatus() == null ? AttendanceV2AppealInfo.status_TYPE_INIT : info.getLastChangeStatus()); // 还原
-      info.setUpdateStatusAdminPerson(person.getDistinguishedName()); // 处理人
-      emc.check(info, CheckPersistType.all);
-      emc.commit();
       AttendanceV2CheckInRecord history = null;
       if (StringUtils.isNoneBlank( info.getLastChangeRecord() )) {
         history = XGsonBuilder.instance().fromJson(info.getLastChangeRecord(), AttendanceV2CheckInRecord.class);
       }
+      emc.beginTransaction(AttendanceV2AppealInfo.class);
+      info.setStatus(info.getLastChangeStatus() == null ? AttendanceV2AppealInfo.status_TYPE_INIT : info.getLastChangeStatus()); // 还原
+      info.setUpdateStatusAdminPerson(person.getDistinguishedName()); // 处理人
+      if (history != null) {
+        info.setRecordDate(history.getRecordDate());
+      }
+      emc.check(info, CheckPersistType.all);
+      emc.commit();
+
       AttendanceV2CheckInRecord record = emc.find(info.getRecordId(), AttendanceV2CheckInRecord.class);
       if (record != null && history != null) {
         // 还原
         emc.beginTransaction(AttendanceV2CheckInRecord.class);
         record.setCheckInResult(history.getCheckInResult());
+        record.setRecordDate(history.getRecordDate());
         record.setAppealId(info.getId()); // 回填 id
         record.setDescription(history.getDescription()); // 描述
         emc.check(record, CheckPersistType.all);

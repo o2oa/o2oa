@@ -1,20 +1,27 @@
 import { component as content } from "@o2oa/oovm";
-import { lp, component as app } from "@o2oa/component";
+import { lp } from "@o2oa/component";
 import { appealInfoActionManagerListByPaging, appealInfoAction } from "../../utils/actions";
-import { getDutyUnitNames, fieldWorkFormat } from "../../utils/common";
+import { getDutyUnitNames, fieldWorkFormat,setJSONValue } from "../../utils/common";
 import oOrgPersonSelector from "../../components/o-org-person-selector";
 import oDatePicker from "../../components/o-date-picker";
 import oPager from "../../components/o-pager";
+import oTimePicker from '../../components/o-time-picker';
 import template from "./template.html";
+import style from "./style.scope.css";
 
 export default content({
   template,
-  components: { oPager, oDatePicker, oOrgPersonSelector },
+  style,
+  components: { oPager, oDatePicker, oOrgPersonSelector, oTimePicker },
   autoUpdate: true,
   bind() {
     return {
       lp,
       appealList: [],
+      dealAppealVisible: false,
+      dealAppealData: null,
+      dealTime: "",
+      dealSubmitting: false,
       pagerData: {
         page: 1,
         totalCount: 0,
@@ -162,29 +169,59 @@ export default content({
     }
     return "";
   },
-  // 处理
   clickDealAppeal(appeal) {
-    var _self = this;
-    o2.api.page.confirm(
-      "warn",
-      lp.alert,
-      lp.appeal.confirmDealAppeal,
-      300,
-      100,
-      function () {
-        _self.dealAppeal(appeal.id);
-        this.close();
-      },
-      function () {
-        this.close();
-      }
-    );
-  },
-  async dealAppeal(id) {
-    if (id) {
-      await appealInfoAction("managerSetNormal", id);
-      this.loadAppealList();
+    if (!appeal.id || !appeal.record || this.bind.dealSubmitting) {
+      return;
     }
+    const record = appeal.record;
+    const recordDate = record.recordDate || "";
+    const originalTime = recordDate.substring(11, 16);
+    this.bind.dealTime = originalTime;
+    this.bind.dealAppealData = {
+      appealId: appeal.id,
+      recordDate,
+      originalTime,
+      dutyType: record.checkInType === "OnDuty" ? lp.onDuty : lp.offDuty,
+      scheduledTime: [record.recordDateString, record.preDutyTime].filter(Boolean).join(" "),
+    };
+    this.bind.dealAppealVisible = true;
+  },
+  closeDealAppeal() {
+    if (!this.bind.dealSubmitting) {
+      this.bind.dealAppealVisible = false;
+      this.bind.dealAppealData = null;
+    }
+  },
+  async submitDealAppeal() {
+    const { dealAppealData, dealTime, dealSubmitting } = this.bind;
+    if (!dealAppealData || dealSubmitting) {
+      return;
+    }
+    const { appealId, recordDate, originalTime } = dealAppealData;
+    const payload = { appealId };
+    if (dealTime !== originalTime) {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(recordDate) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(dealTime)) {
+        o2.api.page.notice(lp.appeal.invalidDealTime, "error");
+        return;
+      }
+      payload.checkInTime = `${recordDate.substring(0, 10)} ${dealTime}:00`;
+    }
+    this.bind.dealSubmitting = true;
+    try {
+      await appealInfoAction("managerSetNormalPost", payload);
+      this.bind.dealAppealVisible = false;
+      this.bind.dealAppealData = null;
+    } catch (error) {
+      o2.api.page.notice(error?.message || lp.appeal.dealFailed, "error");
+      return;
+    } finally {
+      this.bind.dealSubmitting = false;
+    }
+    this.loadAppealList();
+  },
+  // o time picker 控件使用
+  setTimeValue(key, value) {
+    setJSONValue(key, value, this.bind);
   },
   // 还原
   clickDealResetAppeal(appeal) {

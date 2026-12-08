@@ -496,6 +496,11 @@ MWF.xApplication.attendancev2.LP={
 		"startProcessNoConfigError": "No appeal process configured. Unable to start a process!",
 		"notfoundJobError": "No corresponding process data found. Would you like to revert the current data status?",
 		"dealAppeal": "Process",
+		"scheduledTime": "Scheduled time",
+		"dealConfirm": "Confirm",
+		"dealSubmitting": "Processing…",
+		"invalidDealTime": "Select a valid check-in time",
+		"dealFailed": "Could not process the appeal",
 		"confirmDealAppeal": "Are you sure you want to set this record as normal?"
 	},
 	"recordManagerTitle": "Original records",
