@@ -134,6 +134,8 @@ export default content({
         this.bind.form = group;
         if (this.bind.form.belongOrgDn) {
           this.bind.form.belongs = [this.bind.form.belongOrgDn];
+        } else {
+          this.bind.form.belongs = [];
         }
         if (group.workDateProperties) {
           // 处理成前端使用的对象 
@@ -522,6 +524,8 @@ export default content({
     }
     if (myForm.belongs.length > 0) {
       myForm.belongOrgDn = myForm.belongs[0];
+    } else {
+      myForm.belongOrgDn = "";
     }
 
     // 根据考勤类型判断
