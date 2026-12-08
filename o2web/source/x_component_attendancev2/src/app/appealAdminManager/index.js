@@ -6,6 +6,7 @@ import oOrgPersonSelector from "../../components/o-org-person-selector";
 import oDatePicker from "../../components/o-date-picker";
 import oPager from "../../components/o-pager";
 import oTimePicker from '../../components/o-time-picker';
+import { exportAttendanceList } from "../../utils/listExport";
 import template from "./template.html";
 import style from "./style.scope.css";
 
@@ -17,6 +18,7 @@ export default content({
   bind() {
     return {
       lp,
+      exporting: false,
       appealList: [],
       dealAppealVisible: false,
       dealAppealData: null,
@@ -65,20 +67,29 @@ export default content({
   toggleRecursive() {
     this.bind.form.recursive = !this.bind.form.recursive;
   },
-  async loadAppealList() {
-    let form = this.bind.form;
-    // if (this.bind.filterList && this.bind.filterList.length>0) {
-    //   form.users = this.bind.filterList;
-    // } else {
-    //   if (this.bind.units.length > 0) {
-    //     o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
-    //     return;
-    //   }
-    //   form.users = [];
-    // }
-    form.filterList = this.bind.filterList;
+  getQueryFilters() {
+    const form = { ...this.bind.form, filterList: [...this.bind.filterList] };
     if (form.filterList.length < 1) {
       o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
+      return;
+    }
+    return form;
+  },
+  exportExcel() {
+    const filters = this.getQueryFilters();
+    const labels = lp.appeal;
+    return exportAttendanceList(this, "AppealInfoAction", lp.appealManagerTitle, filters, [
+      [lp.detailTable.person, (row) => this.formatPersonName(row.userId)],
+      [labels.date, (row) => row.recordDateString],
+      [labels.dutyType, ({ record }) => record ? (record.checkInType === "OnDuty" ? lp.onDuty : lp.offDuty) : ""],
+      [labels.recordTime, (row) => row.recordDate, 23],
+      [labels.recordResult, ({ record }) => record ? this.formatRecordResult(record) : ""],
+      [labels.status, (row) => this.formatAppealStatus(row)],
+    ]);
+  },
+  async loadAppealList() {
+    const form = this.getQueryFilters();
+    if (!form) {
       return;
     }
     const json = await appealInfoActionManagerListByPaging(

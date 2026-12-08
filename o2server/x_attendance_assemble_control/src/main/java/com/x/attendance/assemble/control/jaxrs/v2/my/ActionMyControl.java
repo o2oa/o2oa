@@ -24,7 +24,7 @@ import org.apache.commons.lang3.StringUtils;
 
 public class ActionMyControl extends BaseAction {
 
-    ActionResult<Wo> execute(EffectivePerson person) throws Exception {
+    public ActionResult<Wo> execute(EffectivePerson person) throws Exception {
         ActionResult<Wo> result = new ActionResult<>();
         Wo wo = new Wo();
         try (EntityManagerContainer emc = EntityManagerContainerFactory.instance().create()) {

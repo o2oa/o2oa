@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
@@ -343,8 +344,14 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
         } else {
             cq.select(root).where(p).orderBy(cb.desc(root.get(AttendanceV2CheckInRecord_.recordDate)));
         }
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
+    }
+
+    private <T> List<T> listForPage(TypedQuery<T> query, Integer page, Integer size) {
+        if (page != null) {
+            query.setFirstResult((page - 1) * size).setMaxResults(size);
+        }
+        return query.getResultList();
     }
 
     /**
@@ -535,8 +542,7 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
             p = cb.and(p, root.get(AttendanceV2Detail_.userId).in(userList));
         }
         cq.select(root).where(p).orderBy(cb.asc(root.get(AttendanceV2Detail_.createTime)));
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
     }
 
     /**
@@ -688,8 +694,7 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
         } else {
             cq.select(root).where(p).orderBy(cb.desc(root.get(AttendanceV2AppealInfo_.recordDate)));
         }
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
     }
 
     /**

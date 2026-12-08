@@ -9,6 +9,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.google.gson.JsonElement;
 import com.x.attendance.assemble.control.Business;
+import com.x.attendance.assemble.control.jaxrs.v2.AttendanceExportScope;
 import com.x.attendance.assemble.control.jaxrs.v2.AttendanceV2Helper;
 import com.x.attendance.assemble.control.jaxrs.v2.ExceptionEmptyParameter;
 import com.x.attendance.assemble.control.jaxrs.v2.ExceptionWithMessage;
@@ -23,6 +24,7 @@ import com.x.base.core.project.bean.WrapCopier;
 import com.x.base.core.project.bean.WrapCopierFactory;
 import com.x.base.core.project.gson.GsonPropertyObject;
 import com.x.base.core.project.http.ActionResult;
+import com.x.base.core.project.http.EffectivePerson;
 import com.x.base.core.project.logger.Logger;
 import com.x.base.core.project.logger.LoggerFactory;
 
@@ -36,6 +38,15 @@ public class ActionListByPage extends BaseAction {
 
 
     ActionResult<List<Wo>> execute(Integer page, Integer size, JsonElement jsonElement) throws Exception {
+        return query(null, page, size, jsonElement, false);
+    }
+
+    ActionResult<List<Wo>> executeExport(EffectivePerson person, JsonElement jsonElement) throws Exception {
+        return query(person, null, null, jsonElement, true);
+    }
+
+    private ActionResult<List<Wo>> query(EffectivePerson person, Integer page, Integer size,
+            JsonElement jsonElement, boolean export) throws Exception {
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug(" ActionListByPage page:{}, size:{}.", page, size);
         }
@@ -46,8 +57,8 @@ public class ActionListByPage extends BaseAction {
             }
             ActionResult<List<Wo>> result = new ActionResult<>();
             Business business = new Business(emc);
-            Integer adjustPage = this.adjustPage(page);
-            Integer adjustPageSize = this.adjustSize(size);
+            Integer adjustPage = export ? null : this.adjustPage(page);
+            Integer adjustPageSize = export ? null : this.adjustSize(size);
             List<String> userList = null;
             if (wi.getFilterList() != null && !wi.getFilterList().isEmpty()) {
                 userList = new ArrayList<>();
@@ -59,10 +70,17 @@ public class ActionListByPage extends BaseAction {
                     throw new ExceptionWithMessage("当前查询条件没有找到人员信息！");
                 }
             }
+            if (export) {
+                if (userList == null) {
+                    throw new ExceptionWithMessage("请选择查询人员或组织！");
+                }
+                // not now
+//                AttendanceExportScope.restrict(person, business, userList);
+            }
             List<AttendanceV2Detail> list = business.getAttendanceV2ManagerFactory().listDetailByPage(adjustPage,
                     adjustPageSize, wi.getUserId(), userList, wi.getStartDate(), wi.getEndDate());
             List<Wo> wos =  Wo.copier.copy(list);
-            if (wos != null && !wos.isEmpty()) {
+            if (!export && wos != null && !wos.isEmpty()) {
                 for (Wo detail : wos) {
                     List<String> ids = detail.getRecordIdList();
                     if (ids != null && !ids.isEmpty()) {
@@ -93,8 +111,10 @@ public class ActionListByPage extends BaseAction {
                 }
             }
             result.setData(wos);
-            result.setCount(business.getAttendanceV2ManagerFactory()
-                    .detailCount(wi.getUserId(), userList, wi.getStartDate(), wi.getEndDate()));
+            if (!export) {
+                result.setCount(business.getAttendanceV2ManagerFactory()
+                        .detailCount(wi.getUserId(), userList, wi.getStartDate(), wi.getEndDate()));
+            }
             return result;
         }
 
