@@ -493,6 +493,11 @@
   margin: 0.71rem 0;
 }
 /* 主页顶层样式 */
+.group-manager-views.show-unassigned > .manager-box,
+.group-manager-views:not(.show-unassigned) > #groupUnassignedView {
+  display: none;
+}
+
 .manager-box {
   position: relative;
   overflow: auto;
