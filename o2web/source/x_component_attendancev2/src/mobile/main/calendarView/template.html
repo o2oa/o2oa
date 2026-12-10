@@ -51,7 +51,7 @@
                         <button type="button" class="record-action view-appeal" oo-if="record.value.appealData.jobId"
                                 @click="this.openJob(record.value.appealData.jobId, record.value.appealData.id)">查看申诉</button>
                         <button type="button" class="record-action" oo-else-if="$.appealEnable && record.value.appealData.status === 0"
-                                @click="this.startProcess(record.value.appealData)">发起申诉</button>
+                                @click="this.startProcessExc(record.value.appealData)">发起申诉</button>
                     </div>
                 </div>
             </div>

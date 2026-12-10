@@ -356,6 +356,7 @@ MWF.xApplication.attendancev2.LP = {
     appealProcessTypeInnerLabel: "内置固定流程",
     appealProcessTypeProcessLabel: "自定义流程",
     appealProcessTypeProcessPlaceholder: "请选择自定义流程",
+    appealProcessScriptTitle: "申诉流程ID计算脚本",
     appealMaxTimesLabel: "用户每月最多申诉次数",
     appealMaxTimesError: "请输入正确的申诉次数！",
     fastCheckIn: "极速打卡",

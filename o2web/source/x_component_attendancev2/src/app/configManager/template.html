@@ -21,6 +21,11 @@
                     <!-- 自定义流程 -->
                     <o-selector-process oo-prop="$.processSelector" ></o-selector-process>
                 </div>
+                <div class="margin-top margin-left" oo-if="$.form.appealEnable">
+                    <!-- 流程计算脚本 -->
+                    <div id="processIdCalcScriptNode"></div>
+                </div>
+                
             </div>
             <div class="margin-left" oo-if="$.form.appealEnable">
                 <div>{{$.lp.config.appealMaxTimesLabel}}</div>

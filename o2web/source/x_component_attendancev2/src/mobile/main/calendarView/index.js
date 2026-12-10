@@ -9,7 +9,7 @@ import {
     myAction,
     processAction
 } from "../../../utils/actions";
-import {fieldWorkFormat, formatDate} from "../../../utils/common";
+import {fieldWorkFormat, formatDate, o2Exec} from "../../../utils/common";
 
 
 export default content({
@@ -37,7 +37,7 @@ export default content({
     async loadConfig() {
         // 查询配置
         this.imConfig = await configAction("get");
-        this.bind.appealEnable = (this.imConfig && this.imConfig.appealEnable && this.imConfig.processId)
+        this.bind.appealEnable = (this.imConfig && this.imConfig.appealEnable)
     },
     showMonth(date) {
         const year = date.getFullYear();
@@ -207,26 +207,39 @@ export default content({
         return ''
     },
     // 启动流程
-    async startProcess(appeal) {
+    async startProcessExc(appeal) {
         if (this.bind.appealEnable ) {
             // 检查是否能够申诉 有可能超过限制次数
             const checkResult = await appealInfoAction("startCheck", appeal.id);
-            if (checkResult && this.imConfig.processId) {
-                const process = await processAction("get", this.imConfig.processId);
-                MWF.xDesktop.requireApp("process.TaskCenter", "ProcessStarter", function(){
-                    const starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
-                        "latest" : false,
-                        "workData" : { "appealId": appeal.id, "record": appeal.record }, // 把id和打卡记录传给流程
-                        "onStarted": function(data, title, processName){
-                            this._afterStartProcess(data, appeal.id);
-                        }.bind(this)
-                    });
-                    starter.load();
-                }.bind(this));
+            if (checkResult ) {
+                this.startProcessAppeal = appeal;
+                o2Exec(this.bind, this.imConfig.properties.processIdCalcScript, this.startProcess.bind(this));
             }
         } else {
             o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
         }
+    },
+    async startProcess(processId) {
+        console.debug('startProcess', processId);
+        let pId = this.imConfig.processId;
+        if (processId) {
+        pId = processId;
+        }
+        if (!pId) {
+        o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
+        return;
+        }
+        const process = await processAction("get", pId);
+        MWF.xDesktop.requireApp("process.TaskCenter", "ProcessStarter", function(){
+        var starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
+            "latest" : false,
+            "workData" : { "appealId": this.startProcessAppeal.id, "record": this.startProcessAppeal.record }, // 把id和打卡记录传给流程
+            "onStarted": function(data, title, processName){
+                this._afterStartProcess(data, this.startProcessAppeal.id);
+            }.bind(this)
+        });
+        starter.load();
+        }.bind(this));
     },
     // 流程启动后 打开工作文档并更新数据
     async _afterStartProcess(data, id){
