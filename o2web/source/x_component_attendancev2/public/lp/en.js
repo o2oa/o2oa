@@ -1,6 +1,22 @@
 MWF.xApplication = MWF.xApplication || {};
 MWF.xApplication.attendancev2 = MWF.xApplication.attendancev2 || {};
 MWF.xApplication.attendancev2.LP={
+  "unassigned": {
+    "title": "People without an attendance group",
+    "target": "Choose an attendance group",
+    "assign": "Assign to group",
+    "selected": "Selected",
+    "name": "Name",
+    "dn": "Person DN",
+    "empty": "No unassigned people in this scope",
+    "noGroups": "No eligible attendance groups",
+    "loading": "Loading…",
+    "busy": "Assigning…",
+    "success": "Assigned",
+    "failed": "Failed",
+    "retry": "Reload",
+    "loadError": "Query failed"
+  },
 	"title": "Attendance Management",
 	"menu": {
 		"myAttendance": "My Attendance",

@@ -1,6 +1,22 @@
 MWF.xApplication = MWF.xApplication || {};
 MWF.xApplication.attendancev2 = MWF.xApplication.attendancev2 || {};
 MWF.xApplication.attendancev2.LP={
+  "unassigned": {
+    "title": "Personas sin grupo de asistencia",
+    "target": "Seleccione un grupo",
+    "assign": "Asignar al grupo",
+    "selected": "Seleccionados",
+    "name": "Nombre",
+    "dn": "DN de persona",
+    "empty": "No hay personas sin grupo en este ámbito",
+    "noGroups": "No hay grupos disponibles",
+    "loading": "Cargando…",
+    "busy": "Asignando…",
+    "success": "Asignaciones correctas",
+    "failed": "Asignaciones fallidas",
+    "retry": "Volver a consultar",
+    "loadError": "Error de consulta"
+  },
 	"title": "Gestión de asistencia",
 	"menu": {
 		"myAttendance": "Mi asistencia",

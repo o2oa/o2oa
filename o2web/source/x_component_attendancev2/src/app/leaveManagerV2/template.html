@@ -1,23 +1,23 @@
 <div class="manager-box white-bg">
     <!-- Leave type -->
     <div class="l-display-block"  id="leaveTypeListView" style="height: 100%;">
-        <div class="index_page_header_container leave-page-header">
+        <div class="index_page_header_container list-navigation-header">
             <div class="index_page_header_title">{{$.lp.leaveManagerV2Title}}</div>
             <!-- <span class="operator_link_underline" @click="gotoOld">{{$.lp.leaveManagerV2.gotoOld}}</span> -->
-            <div class="leave-subnav">
-                <button class="leave-subnav-button" @click="clickOpenLeaveDataView">
+            <div class="list-navigation">
+                <button class="list-navigation-button" @click="clickOpenLeaveDataView">
                     <i class="o2icon-icon_qingjia"></i>
                     <span>{{ $.lp.leaveManagerV2.leaveData }}</span>
                 </button>
-                <button class="leave-subnav-button" @click="clickOpenRequestSearchView">
+                <button class="list-navigation-button" @click="clickOpenRequestSearchView">
                     <i class="o2icon-icon_yuanshijilu"></i>
                     <span>{{ $.lp.leaveManagerV2.requestList }}</span>
                 </button>
-                <button class="leave-subnav-button" @click="clickOpenHolidayCalendarView">
+                <button class="list-navigation-button" @click="clickOpenHolidayCalendarView">
                     <i class="o2icon-icon_rili"></i>
                     <span>{{ $.lp.leaveManagerV2.holidayCalendar }}</span>
                 </button>
-                <button class="leave-subnav-button" @click="clickOpenAccountSearchView">
+                <button class="list-navigation-button" @click="clickOpenAccountSearchView">
                     <i class="o2icon-icon_tongji"></i>
                     <span>{{ $.lp.leaveManagerV2.accountBlance }}</span>
                 </button>

@@ -122,12 +122,16 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
      * @throws Exception
      */
     public List<AttendanceV2Group> listGroupWithNameByPage(Integer adjustPage,
-            Integer adjustPageSize, List<String> belongOrgs, String name) throws Exception {
+            Integer adjustPageSize, List<String> belongOrgs, String name, boolean formalOnly) throws Exception {
         EntityManager em = this.entityManagerContainer().get(AttendanceV2Group.class);
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<AttendanceV2Group> cq = cb.createQuery(AttendanceV2Group.class);
         Root<AttendanceV2Group> root = cq.from(AttendanceV2Group.class);
         Predicate p = cb.conjunction();
+        if (formalOnly) {
+            p = cb.or(cb.isNull(root.get(AttendanceV2Group_.status)),
+                    cb.notEqual(root.get(AttendanceV2Group_.status), AttendanceV2Group.status_auto));
+        }
         if (StringUtils.isNotEmpty(name)) {
             p = cb.and(p, cb.like(root.get(AttendanceV2Group_.groupName), "%" + name + "%"));
         }
@@ -148,12 +152,16 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
      * @return
      * @throws Exception
      */
-    public Long groupCountWithName(List<String> belongOrgs, String name) throws Exception {
+    public Long groupCountWithName(List<String> belongOrgs, String name, boolean formalOnly) throws Exception {
         EntityManager em = this.entityManagerContainer().get(AttendanceV2Group.class);
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Long> cq = cb.createQuery(Long.class);
         Root<AttendanceV2Group> root = cq.from(AttendanceV2Group.class);
         Predicate p = cb.conjunction();
+        if (formalOnly) {
+            p = cb.or(cb.isNull(root.get(AttendanceV2Group_.status)),
+                    cb.notEqual(root.get(AttendanceV2Group_.status), AttendanceV2Group.status_auto));
+        }
         if (StringUtils.isNotEmpty(name)) {
             p = cb.and(p, cb.like(root.get(AttendanceV2Group_.groupName), "%" + name + "%"));
         }

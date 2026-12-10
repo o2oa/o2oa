@@ -1,40 +1,49 @@
-<div class="manager-box white-bg">
-    <div class="index_page_header_container">
-        <div class="index_page_header_title">{{$.lp.groupManagerTitle}}</div>
-    </div>
-    <div class="manager-box-content">
-        <div style="margin: 10px 0;float: left;">
-            <button class="mainColor_bg" @click="addGroup">{{$.lp.groupAdd}}</button>
+<div style="height: 100%;">
+    <div class="manager-box white-bg" style="{{$.showUnassigned ? 'display: none;' : ''}}">
+        <div class="index_page_header_container list-navigation-header">
+            <div class="index_page_header_title">{{$.lp.groupManagerTitle}}</div>
+            <div class="list-navigation" oo-if="$.groupList.length > 0">
+                <button class="list-navigation-button" @click="openUnassigned">
+                    <i class="o2icon-icon_yuanshijilu"></i>
+                    <span>{{$.lp.unassigned.title}}</span>
+                </button>
+            </div>
         </div>
-        <table width="100%" border="0" cellpadding="5" cellspacing="0" class="att_table">
-            <thead>
-                <th>{{$.lp.groupForm.title}}</th>
-                <th>{{$.lp.groupForm.status}}</th>
-                <th>{{$.lp.groupForm.num}}</th>
-                <th>{{$.lp.groupForm.time}}</th>
-                <th style="width: 150px;">{{$.lp.operate}}</th>
-            </thead>
-            <tr oo-each="$.groupList" oo-item="g">
-                <td>{{g.value.groupName}}</td>
-                <td>{{g.value.status == 2 ? $.lp.groupForm.status_unpublish : $.lp.groupForm.status_normal}}</td>
-                <td>{{g.value.trueParticipantSize}}</td>
-                <td>
-                    {{ $m.formatAttendanceTime(g.value) }}
-                    <span class="operator_link primary_color" oo-if=" g.value.checkType === '3' " @click="this.clickEditSchedule(g.value)">[{{$.lp.scheduleForm.title}}]</span>
-                </td>
-                <td>
-                    <div class="o2-icon-16" @click="this.clickEditGroup(g.value.id)" ><i class="o2icon-icon_bianji"></i></div>
-                    <span class="operator_link"
-                        @click="this.clickEditGroup(g.value.id)">{{$.lp.update}}</span>
-                    <div class="o2-icon-16 margin-left" @click="this.clickDeleteGroup(g.value.id, g.value.groupName)" ><i class="o2icon-icon_delete_grey"></i></div>
-                    <span class="operator_link"
-                        @click="this.clickDeleteGroup(g.value.id, g.value.groupName)">{{$.lp.delete}}</span>
-                </td>
-            </tr>
-        </table>
+        <div class="manager-box-content">
+            <div style="margin: 10px 0;float: left;">
+                <button class="mainColor_bg" @click="addGroup">{{$.lp.groupAdd}}</button>
+            </div>
+            <table width="100%" border="0" cellpadding="5" cellspacing="0" class="att_table">
+                <thead>
+                    <th>{{$.lp.groupForm.title}}</th>
+                    <th>{{$.lp.groupForm.status}}</th>
+                    <th>{{$.lp.groupForm.num}}</th>
+                    <th>{{$.lp.groupForm.time}}</th>
+                    <th style="width: 150px;">{{$.lp.operate}}</th>
+                </thead>
+                <tr oo-each="$.groupList" oo-item="g">
+                    <td>{{g.value.groupName}}</td>
+                    <td>{{g.value.status == 2 ? $.lp.groupForm.status_unpublish : $.lp.groupForm.status_normal}}</td>
+                    <td>{{g.value.trueParticipantSize}}</td>
+                    <td>
+                        {{ $m.formatAttendanceTime(g.value) }}
+                        <span class="operator_link primary_color" oo-if=" g.value.checkType === '3' " @click="this.clickEditSchedule(g.value)">[{{$.lp.scheduleForm.title}}]</span>
+                    </td>
+                    <td>
+                        <div class="o2-icon-16" @click="this.clickEditGroup(g.value.id)" ><i class="o2icon-icon_bianji"></i></div>
+                        <span class="operator_link"
+                            @click="this.clickEditGroup(g.value.id)">{{$.lp.update}}</span>
+                        <div class="o2-icon-16 margin-left" @click="this.clickDeleteGroup(g.value.id, g.value.groupName)" ><i class="o2icon-icon_delete_grey"></i></div>
+                        <span class="operator_link"
+                            @click="this.clickDeleteGroup(g.value.id, g.value.groupName)">{{$.lp.delete}}</span>
+                    </td>
+                </tr>
+            </table>
+        </div>
+        <!-- 分页组件 -->
+        <o-pager oo-prop="$.pagerData" @refresh-data="loadData"></o-pager>
+        <div class="form"></div>
+        <div id="scheduleFom"></div>
     </div>
-    <!-- 分页组件 -->
-    <o-pager oo-prop="$.pagerData" @refresh-data="loadData"></o-pager>
-    <div class="form"></div>
-    <div id="scheduleFom"></div>
+    <div id="groupUnassignedView" style="{{$.showUnassigned ? 'height: 100%;' : 'display: none;'}}"></div>
 </div>

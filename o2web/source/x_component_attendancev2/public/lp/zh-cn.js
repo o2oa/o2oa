@@ -1,4 +1,20 @@
 MWF.xApplication.attendancev2.LP = {
+  "unassigned": {
+    "title": "无考勤组人员",
+    "target": "请选择考勤组",
+    "assign": "分配考勤组",
+    "selected": "已选人数",
+    "name": "姓名",
+    "dn": "人员 DN",
+    "empty": "当前范围内没有无考勤组人员",
+    "noGroups": "没有可分配的正式考勤组",
+    "loading": "正在查询…",
+    "busy": "正在分配…",
+    "success": "分配成功",
+    "failed": "分配失败",
+    "retry": "重新查询",
+    "loadError": "查询失败"
+  },
   title: "考勤管理",
 
   menu: {

@@ -53,7 +53,7 @@ public class ActionListByPage extends BaseAction {
             Integer adjustPage = this.adjustPage(page);
             Integer adjustPageSize = this.adjustSize(size);
             List<AttendanceV2Group> list = business.getAttendanceV2ManagerFactory().listGroupWithNameByPage(adjustPage,
-                    adjustPageSize, unitDNList, wi.getName());
+                    adjustPageSize, unitDNList, wi.getName(), Boolean.TRUE.equals(wi.getFormalOnly()));
             List<Wo> wos = Wo.copier.copy(list);
             if (wos != null && !wos.isEmpty()) {
                 for (Wo group : wos) {
@@ -68,7 +68,7 @@ public class ActionListByPage extends BaseAction {
                 }
             }
             result.setData(wos);
-            result.setCount(business.getAttendanceV2ManagerFactory().groupCountWithName(unitDNList, wi.getName()));
+            result.setCount(business.getAttendanceV2ManagerFactory().groupCountWithName(unitDNList, wi.getName(), Boolean.TRUE.equals(wi.getFormalOnly())));
             return result;
         }
     }
@@ -80,6 +80,17 @@ public class ActionListByPage extends BaseAction {
         @FieldDescribe("考勤组名称")
         private String name;
 
+
+        @FieldDescribe("仅查询正式考勤组")
+        private Boolean formalOnly;
+
+        public Boolean getFormalOnly() {
+            return formalOnly;
+        }
+
+        public void setFormalOnly(Boolean formalOnly) {
+            this.formalOnly = formalOnly;
+        }
 
         @FieldDescribe("所属组织DN")
         private List<String> belongs;
