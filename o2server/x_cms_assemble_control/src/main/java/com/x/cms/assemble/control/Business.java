@@ -551,9 +551,7 @@ public class Business {
         if (BooleanUtils.isTrue(document.getIsAllRead())) {
             return true;
         }
-        String allPerson = "所有人";
-        if (document.getReadPersonList().contains(getShortTargetFlag(person.getDistinguishedName()))
-                || document.getReadPersonList().contains(allPerson)) {
+        if (document.getReadPersonList().contains(getShortTargetFlag(person.getDistinguishedName()))) {
             return true;
         }
         Long count = this.reviewFactory()
