@@ -1586,6 +1586,11 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
                             div.append(title)
                         }
                         node.setAttribute('placeholder', filter.title);
+                        node.addEventListener('keydown', (e)=>{
+                            if (e.keyCode===13){
+                                this._handleSearch(e);
+                            }
+                        });
                         div.appendChild(node);
 
                         div.appendChild(node);
@@ -1614,6 +1619,11 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
                 div.append(title)
             }
             input.setAttribute('placeholder', filter.title);
+            input.addEventListener('keydown', (e)=>{
+                if (e.keyCode===13){
+                    this._handleSearch(e);
+                }
+            });
             div.appendChild(input);
             return div;
         },
@@ -1871,31 +1881,37 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
             const cancelButton = this.viewSearchActionArea.querySelector("oo-button.button-cancel");
 
             searchButton.addEventListener("click", (ev)=>{
-                this.customFilterListData = [];
-                this.viewSearchAreaNode.querySelectorAll(".search-item").forEach( (node)=>{
-                    this.getFilterData(node);
-                });
-
-                const filterData = this.json.filter ? this.json.filter.clone() : [];
-                const filter = [...filterData, ...this.customFilterListData];
-                this.currentPage = 1;
-
-                this.currentFilterData = {"filterList": filter};
-                this.createViewNode(this.currentFilterData, null, true);
-
-                if( o2.isMediaMobile() ){
-                    this._hideFilterSearch(true);
-                }
+                this._handleSearch(ev);
             });
             cancelButton.addEventListener("click", (ev)=>{
-                this._cancelFilter();
-                if( o2.isMediaMobile() ){
-                    this._hideFilterSearch(true);
-                }
+                this._handleCancel();
             });
 
             this.viewSearchFilterItemAreaNode = new Element("div.search-item-area").inject(this.searchAreaNode, 'after');
 
+        },
+        _handleSearch: function (ev) {
+            this.customFilterListData = [];
+            this.viewSearchAreaNode.querySelectorAll(".search-item").forEach( (node)=>{
+                this.getFilterData(node);
+            });
+
+            const filterData = this.json.filter ? this.json.filter.clone() : [];
+            const filter = [...filterData, ...this.customFilterListData];
+            this.currentPage = 1;
+
+            this.currentFilterData = {"filterList": filter};
+            this.createViewNode(this.currentFilterData, null, true);
+
+            if( o2.isMediaMobile() ){
+                this._hideFilterSearch(true);
+            }
+        },
+        _handleCancel: function () {
+            this._cancelFilter();
+            if( o2.isMediaMobile() ){
+                this._hideFilterSearch(true);
+            }
         },
         _cancelFilter: function(){
             this.viewSearchAreaNode.querySelectorAll("oo-input, oo-select, oo-datetime, oo-switch, oo-selector").forEach( (node)=>{
