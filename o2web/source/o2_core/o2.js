@@ -436,8 +436,14 @@ if (!window.o2) {
             if (window.layout && layout.config && layout.config.urlMapping) {
                 for (var k in layout.config.urlMapping) {
                     var regex = new RegExp(k);
+                    var target = layout.config.urlMapping[k];
+
+                    if (target.indexOf(k) === 0 && target.length > k.length && url.indexOf(target) !== -1) {
+                        continue;
+                    }
+
                     if (regex.test(url)) {
-                        return url.replace(regex, layout.config.urlMapping[k]);
+                        return url.replace(regex, target);
                     }
                 }
             }
