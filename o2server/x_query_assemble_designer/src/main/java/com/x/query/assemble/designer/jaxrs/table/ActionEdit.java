@@ -44,6 +44,7 @@ class ActionEdit extends BaseAction {
 			if (null == query) {
 				throw new ExceptionEntityNotExist(table.getQuery());
 			}
+			this.check(effectivePerson, business, table);
 			Wo wo = new Wo();
 			Wi wi = this.convertToWrapIn(jsonElement, Wi.class);
 			Wi.copier.copy(wi, table);
@@ -96,6 +97,9 @@ class ActionEdit extends BaseAction {
 		static WrapCopier<Wi, Table> copier = WrapCopierFactory.wi(Wi.class, Table.class, null,
 				ListTools.toList(JpaObject.FieldsUnmodify, Table.CREATORPERSON_FIELDNAME,
 						Table.LASTUPDATEPERSON_FIELDNAME, Table.LASTUPDATETIME_FIELDNAME, Table.DATA_FIELDNAME,
-						Table.STATUS_FIELDNAME, Table.NAME_FIELDNAME, Table.ALIAS_FIELDNAME));
+						Table.STATUS_FIELDNAME, Table.NAME_FIELDNAME, Table.ALIAS_FIELDNAME,
+						Table.READPERSONLIST_FIELDNAME, Table.READUNITLIST_FIELDNAME, Table.READGROUPLIST_FIELDNAME,
+						Table.EDITPERSONLIST_FIELDNAME, Table.EDITUNITLIST_FIELDNAME, Table.EDITGROUPLIST_FIELDNAME,
+						Table.QUERY_FIELDNAME));
 	}
 }
