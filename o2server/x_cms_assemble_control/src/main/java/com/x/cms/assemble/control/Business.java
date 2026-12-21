@@ -4,7 +4,6 @@ import com.x.base.core.container.EntityManagerContainer;
 import com.x.base.core.project.Applications;
 import com.x.base.core.project.config.Config;
 import com.x.base.core.project.config.StorageMapping;
-import com.x.base.core.project.exception.ExceptionAccessDenied;
 import com.x.base.core.project.http.EffectivePerson;
 import com.x.base.core.project.logger.Logger;
 import com.x.base.core.project.logger.LoggerFactory;
@@ -552,9 +551,7 @@ public class Business {
         if (BooleanUtils.isTrue(document.getIsAllRead())) {
             return true;
         }
-        String allPerson = "所有人";
-        if (document.getReadPersonList().contains(getShortTargetFlag(person.getDistinguishedName()))
-                || document.getReadPersonList().contains(allPerson)) {
+        if (document.getReadPersonList().contains(getShortTargetFlag(person.getDistinguishedName()))) {
             return true;
         }
         Long count = this.reviewFactory()
