@@ -48,8 +48,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 						columnList = Item.ColumnNamePrefix + Item.bundle_FIELDNAME+","+
 								Item.ColumnNamePrefix + Item.stringShortValue_FIELDNAME+","+
 								Item.ColumnNamePrefix + Item.path0_FIELDNAME+","+
-								Item.ColumnNamePrefix + Item.path1_FIELDNAME+","+Item.ColumnNamePrefix + Item.path2_FIELDNAME+","+
-								Item.ColumnNamePrefix + Item.path3_FIELDNAME)}
+								Item.ColumnNamePrefix + Item.path1_FIELDNAME+","+Item.ColumnNamePrefix + Item.path2_FIELDNAME)}
 )
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
 public class Item extends DataItem {
@@ -95,11 +94,11 @@ public class Item extends DataItem {
 
 	/* 修改过的 set get方法 */
 	@FieldDescribe("数据标识")
-	@Column(length = STRING_VALUE_MAX_LENGTH, name = ColumnNamePrefix + bundle_FIELDNAME)
+	@Column(length = JpaObject.length_64B, name = ColumnNamePrefix + bundle_FIELDNAME)
 	@CheckPersist(allowEmpty = false)
 	private String bundle;
 
-	@Column(length = JpaObject.length_128B, name = ColumnNamePrefix + path0_FIELDNAME)
+	@Column(length = JpaObject.length_64B, name = ColumnNamePrefix + path0_FIELDNAME)
 	private String path0 = "";
 
 	@Column(length = JpaObject.length_128B, name = ColumnNamePrefix + path1_FIELDNAME)
