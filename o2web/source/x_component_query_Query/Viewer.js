@@ -39,6 +39,7 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
             "isloadSearchbar": true,
             "export": false,
             "lazy": false,
+            "defaultBundles": [],
             "moduleEvents": [
                 /**
                  * 加载前触发。可通过this.target获取当前对象。
@@ -188,6 +189,8 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
             this.selectedItems = [];
             this.hideColumns = [];
             this.openColumns = [];
+
+            this.defaultBundles = this.options.defaultBundles || [];
 
             this.gridJson = null;
 
@@ -444,7 +447,9 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
         createViewNode: function(data, callback, keepSelected){
             this.viewAreaNode.empty();
 
-            if( !keepSelected )this.selectedItems = [];
+            if( !keepSelected ){
+                this.selectedItems = [];
+            }
 
             var viewStyles = this.viewJson.viewStyles;
 
@@ -1410,15 +1415,36 @@ MWF.xApplication.query.Query.Viewer = MWF.QViewer = new Class(
             });
         },
         getData: function(){
-            if (this.selectedItems.length){
-                var arr = [];
-                this.selectedItems.each(function(item){
-                    arr.push(item.data);
-                });
-                return arr;
-            }else{
-                return [];
+            var arr = this.selectedItems.map(function(item){ return item.data; });
+
+            var selectedItemBundles = arr.map(function(data){ return data.bundle; });
+
+            var defaultBundles = (this.defaultBundles || []).filter(bundle=>{ return !selectedItemBundles.includes(bundle); });
+
+            if(defaultBundles.length){
+                if( !this.bundleKey ){
+                    o2.Actions.load('x_query_assemble_surface').ViewAction.bundleV2(this.json.id, {
+                        size: 1, page: 1
+                    },function(json){
+                        this.bundleKey = json.data.key;
+                    }.bind(this), null, false)
+                }
+                if(this.bundleKey){
+                    o2.Actions.load('x_query_assemble_surface').ViewAction.execute(this.json.id, {
+                        bundleList: defaultBundles, key: this.bundleKey
+                    },function(json){
+                        if (this.viewJson.group?.column){
+                            json.data.groupGrid.forEach(function(item){
+                                arr = [...item.list].concat(arr);
+                            })
+                        }else{
+                            arr = [...json.data.grid].concat(arr);
+                        }
+                    }.bind(this), null, false)
+                }
             }
+
+            return arr;
         },
         _loadModuleEvents : function(){
             this.moduleEventMap = {};
@@ -3320,6 +3346,12 @@ MWF.xApplication.query.Query.Viewer.Item = new Class(
                 }
             }
 
+            if( !this.isSelected ){
+                if((this.view.defaultBundles || []).includes(this.data.bundle)){
+                    selectedFlag = "true";
+                }
+            }
+
             if( selectedFlag ){
                 if( selectedFlag === "multi" || selectedFlag === "single" ){
                     this.select( selectedFlag );
@@ -3582,6 +3614,7 @@ MWF.xApplication.query.Query.Viewer.Item = new Class(
                 }
             }
             this.view.selectedItems.push(this);
+
             var viewStyles = this.view.viewJson.viewStyles;
             if( viewStyles ){
                 this.selectTd.removeClass( viewStyles["checkboxNode"].className );
@@ -3621,6 +3654,9 @@ MWF.xApplication.query.Query.Viewer.Item = new Class(
                     break;
                 }
             }
+            var defaultBundles = this.view.defaultBundles || [];
+            defaultBundles.erase(this.data.bundle);
+
             var viewStyles = this.view.viewJson.viewStyles;
             if( this.view.viewJson.selectBoxShow !=="always" ){
                 this.selectTd.removeClass( viewStyles["checkedCheckboxNode"].className );
@@ -3670,6 +3706,7 @@ MWF.xApplication.query.Query.Viewer.Item = new Class(
             if (this.view.currentSelectedItem) this.view.currentSelectedItem.unSelectedSingle();
             this.view.selectedItems = [this];
             this.view.currentSelectedItem = this;
+            this.view.defaultBundles = [];
             var viewStyles = this.view.viewJson.viewStyles;
             this.selectTd.setStyles({opacity: 1});
             if( viewStyles ){
@@ -3701,6 +3738,7 @@ MWF.xApplication.query.Query.Viewer.Item = new Class(
         unSelectedSingle: function(){
             this.view.selectedItems = [];
             this.view.currentSelectedItem = null;
+            this.view.defaultBundles = [];
             var viewStyles = this.view.viewJson.viewStyles;
             if( this.view.viewJson.selectBoxShow !=="always" ){
                 this.selectTd.setStyles({"background": "transparent"});
@@ -3851,6 +3889,8 @@ MWF.xApplication.query.Query.Viewer.MobileItem = new Class({
                 break;
             }
         }
+        var defaultBundles = this.view.defaultBundles || [];
+        defaultBundles.erase(this.data.bundle);
 
         this.isSelected = false;
 
@@ -3868,6 +3908,7 @@ MWF.xApplication.query.Query.Viewer.MobileItem = new Class({
         if (this.view.currentSelectedItem) this.view.currentSelectedItem.unSelectedSingle();
         this.view.selectedItems = [this];
         this.view.currentSelectedItem = this;
+        this.view.defaultBundles = [];
         this.isSelected = true;
         this.view.fireEvent("selectRow", [this]);
         this.view.fireEvent("select", [{
@@ -3878,6 +3919,7 @@ MWF.xApplication.query.Query.Viewer.MobileItem = new Class({
     },
     unSelectedSingle: function(){
         this.view.selectedItems = [];
+        this.view.defaultBundles = [];
         this.view.currentSelectedItem = null;
 
         this.isSelected = false;
