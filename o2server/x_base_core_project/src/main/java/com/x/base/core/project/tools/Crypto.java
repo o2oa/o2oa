@@ -1,6 +1,8 @@
 package com.x.base.core.project.tools;
 
 import com.x.base.core.project.config.Config;
+import com.x.base.core.project.logger.Logger;
+import com.x.base.core.project.logger.LoggerFactory;
 import com.x.base.core.project.scripting.GraalvmScriptingFactory;
 import java.lang.reflect.InvocationTargetException;
 import java.net.URLDecoder;
@@ -37,6 +39,8 @@ import org.apache.commons.text.StringEscapeUtils;
 import org.graalvm.polyglot.Source;
 
 public class Crypto {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(Crypto.class);
 
 	private Crypto() {
 	}
@@ -236,7 +240,13 @@ public class Crypto {
 		if (matcher.matches()) {
 			try {
 				if (Strings.CI.equals(matcher.group(1), ENCRYPT_PREFIX)) {
-					return decodeDES(matcher.group(2), NEVERCHANGEKEY);
+					String pwd = "";
+					try {
+						pwd = Crypto.decodeAES(matcher.group(2), NEVERCHANGEKEY);
+					} catch (Exception e) {
+						LOGGER.debug(e.getMessage());
+					}
+					return StringUtils.isEmpty(pwd) ? decodeDES(matcher.group(2), NEVERCHANGEKEY) : pwd;
 				} else if (Strings.CI.equals(matcher.group(1), SCRIPT_PREFIX)) {
 					Source source = GraalvmScriptingFactory
 							.functionalization(StringEscapeUtils.unescapeJson(matcher.group(2)));
@@ -246,7 +256,7 @@ public class Crypto {
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				LOGGER.error(e);
 			}
 		} else {
 			return text;
@@ -254,18 +264,16 @@ public class Crypto {
 		return null;
 	}
 
-	public static String defaultEncrypt(String data)
-			throws InvalidKeyException, NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
-			IllegalBlockSizeException, BadPaddingException {
-		byte[] bt = encrypt(data.getBytes(), NEVERCHANGEKEY.getBytes());
-		String str = Base64.encodeBase64URLSafeString(bt);
-		return URLEncoder.encode(str, StandardCharsets.UTF_8);
+	public static String defaultEncrypt(String data) throws Exception {
+		return encodeAES(data, NEVERCHANGEKEY);
 	}
 
 	public static String formattedDefaultEncrypt(String data)
-			throws InvalidKeyException, NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
-			IllegalBlockSizeException, BadPaddingException {
-		return "(" + ENCRYPT_PREFIX + defaultEncrypt(data) + ")";
+			throws Exception {
+		if(data.contains(ENCRYPT_PREFIX)){
+			return data;
+		}
+		return "(" + ENCRYPT_PREFIX + encodeAES(data, NEVERCHANGEKEY) + ")";
 	}
 
 	public static String base64Encode(String value) {
@@ -332,4 +340,5 @@ public class Crypto {
 			return "";
 		}
 	}
+
 }

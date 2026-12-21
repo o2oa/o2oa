@@ -4,6 +4,7 @@ import com.x.base.core.project.config.ExternalDataSource;
 import com.x.base.core.project.config.ExternalDataSources;
 import com.x.base.core.project.config.Token;
 import com.x.base.core.project.gson.XGsonBuilder;
+import com.x.base.core.project.tools.Crypto;
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -88,7 +89,7 @@ public class ActionOpen extends BaseAction {
 				if(DATASOURCE_CONFIG.equalsIgnoreCase(fileName)) {
 					ExternalDataSources externalDataSources = XGsonBuilder.instance().fromJson(json, ExternalDataSources.class);
 					for (ExternalDataSource externalDataSource : externalDataSources) {
-						externalDataSource.setPassword("***");
+						externalDataSource.setPassword(Crypto.formattedDefaultEncrypt(externalDataSource.getPassword()));
 					}
 					json = XGsonBuilder.toJson(externalDataSources);
 				}

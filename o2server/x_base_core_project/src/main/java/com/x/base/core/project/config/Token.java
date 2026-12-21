@@ -127,9 +127,7 @@ public class Token extends ConfigObject {
 		return Crypto.plainText(this.password);
 	}
 
-	public void setPassword(String password)
-			throws InvalidKeyException, NoSuchAlgorithmException, InvalidKeySpecException, NoSuchPaddingException,
-			IllegalBlockSizeException, BadPaddingException, UnsupportedEncodingException {
+	public void setPassword(String password) throws Exception {
 		this.password = Crypto.formattedDefaultEncrypt(password);
 	}
 
