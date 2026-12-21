@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.persistence.EntityManager;
+import javax.persistence.TypedQuery;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
 import javax.persistence.criteria.Predicate;
@@ -121,12 +122,16 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
      * @throws Exception
      */
     public List<AttendanceV2Group> listGroupWithNameByPage(Integer adjustPage,
-            Integer adjustPageSize, List<String> belongOrgs, String name) throws Exception {
+            Integer adjustPageSize, List<String> belongOrgs, String name, boolean formalOnly) throws Exception {
         EntityManager em = this.entityManagerContainer().get(AttendanceV2Group.class);
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<AttendanceV2Group> cq = cb.createQuery(AttendanceV2Group.class);
         Root<AttendanceV2Group> root = cq.from(AttendanceV2Group.class);
         Predicate p = cb.conjunction();
+        if (formalOnly) {
+            p = cb.or(cb.isNull(root.get(AttendanceV2Group_.status)),
+                    cb.notEqual(root.get(AttendanceV2Group_.status), AttendanceV2Group.status_auto));
+        }
         if (StringUtils.isNotEmpty(name)) {
             p = cb.and(p, cb.like(root.get(AttendanceV2Group_.groupName), "%" + name + "%"));
         }
@@ -147,12 +152,16 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
      * @return
      * @throws Exception
      */
-    public Long groupCountWithName(List<String> belongOrgs, String name) throws Exception {
+    public Long groupCountWithName(List<String> belongOrgs, String name, boolean formalOnly) throws Exception {
         EntityManager em = this.entityManagerContainer().get(AttendanceV2Group.class);
         CriteriaBuilder cb = em.getCriteriaBuilder();
         CriteriaQuery<Long> cq = cb.createQuery(Long.class);
         Root<AttendanceV2Group> root = cq.from(AttendanceV2Group.class);
         Predicate p = cb.conjunction();
+        if (formalOnly) {
+            p = cb.or(cb.isNull(root.get(AttendanceV2Group_.status)),
+                    cb.notEqual(root.get(AttendanceV2Group_.status), AttendanceV2Group.status_auto));
+        }
         if (StringUtils.isNotEmpty(name)) {
             p = cb.and(p, cb.like(root.get(AttendanceV2Group_.groupName), "%" + name + "%"));
         }
@@ -343,8 +352,14 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
         } else {
             cq.select(root).where(p).orderBy(cb.desc(root.get(AttendanceV2CheckInRecord_.recordDate)));
         }
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
+    }
+
+    private <T> List<T> listForPage(TypedQuery<T> query, Integer page, Integer size) {
+        if (page != null) {
+            query.setFirstResult((page - 1) * size).setMaxResults(size);
+        }
+        return query.getResultList();
     }
 
     /**
@@ -535,8 +550,7 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
             p = cb.and(p, root.get(AttendanceV2Detail_.userId).in(userList));
         }
         cq.select(root).where(p).orderBy(cb.asc(root.get(AttendanceV2Detail_.createTime)));
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
     }
 
     /**
@@ -688,8 +702,7 @@ public class AttendanceV2ManagerFactory extends AbstractFactory {
         } else {
             cq.select(root).where(p).orderBy(cb.desc(root.get(AttendanceV2AppealInfo_.recordDate)));
         }
-        return em.createQuery(cq).setFirstResult((adjustPage - 1) * adjustPageSize).setMaxResults(adjustPageSize)
-                .getResultList();
+        return listForPage(em.createQuery(cq), adjustPage, adjustPageSize);
     }
 
     /**

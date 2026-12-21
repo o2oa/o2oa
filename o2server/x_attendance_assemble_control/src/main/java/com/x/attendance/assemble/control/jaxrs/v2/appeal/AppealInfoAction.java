@@ -32,6 +32,24 @@ public class AppealInfoAction extends StandardJaxrsAction {
 
 
 
+    @JaxrsMethodDescribe(value = "查询全部符合筛选条件的申诉导出数据.", action = ActionListByPageByAdmin.class)
+    @POST
+    @Path("export")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void exportList(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            JsonElement jsonElement) {
+        ActionResult<List<ActionListByPageByAdmin.Wo>> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionListByPageByAdmin().executeExport(effectivePerson, jsonElement);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, jsonElement);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
     @JaxrsMethodDescribe(value = "分页查询当前用户的申诉数据列表.", action = ActionListByPage.class)
     @POST
     @Path("list/{page}/size/{size}")
@@ -102,6 +120,45 @@ public class AppealInfoAction extends StandardJaxrsAction {
         EffectivePerson effectivePerson = this.effectivePerson(request);
         try {
             result = new ActionUpdateStatusByAdmin().execute(effectivePerson, id);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, null);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
+
+    @JaxrsMethodDescribe(value = "管理员处理异常数据.", action = ActionUpdateStatusByAdminPost.class)
+    @POST
+    @Path("manager/status")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void managerSetNormalPost(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            JsonElement jsonElement) {
+        ActionResult<ActionUpdateStatusByAdminPost.Wo> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionUpdateStatusByAdminPost().execute(effectivePerson, jsonElement);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, jsonElement);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
+
+
+    @JaxrsMethodDescribe(value = "管理员还原上次处理.", action = ActionResetStatusByAdmin.class)
+    @GET
+    @Path("{id}/manager/reset")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void managerResetStatus(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            @JaxrsParameterDescribe("申诉数据ID") @PathParam("id") String id) {
+        ActionResult<ActionResetStatusByAdmin.Wo> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionResetStatusByAdmin().execute(effectivePerson, id);
         } catch (Exception e) {
             logger.error(e, effectivePerson, request, null);
             result.error(e);

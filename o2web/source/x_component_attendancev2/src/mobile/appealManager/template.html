@@ -30,7 +30,7 @@
       </div>
 
       <div class="appeal-actions" oo-if="appeal.value.canStartProcess || appeal.value.canOpenJob">
-        <button class="appeal-action primary" oo-if="appeal.value.canStartProcess" @click="this.startProcess(appeal.value)">{{$.lp.appeal.startProcess}}</button>
+        <button class="appeal-action primary" oo-if="appeal.value.canStartProcess" @click="this.startProcessExc(appeal.value)">{{$.lp.appeal.startProcess}}</button>
         <button class="appeal-action success" oo-if="appeal.value.canOpenJob" @click="this.openJob(appeal.value.jobId, appeal.value.id)">{{$.lp.appeal.openJob}}</button>
       </div>
     </div>

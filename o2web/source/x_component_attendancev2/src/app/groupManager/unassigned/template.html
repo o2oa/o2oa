@@ -1,0 +1,34 @@
+<div class="manager-box white-bg">
+    <div class="index_page_header_container">
+        <div class="index_page_header_title">
+            <button style="margin: 0 10px 0 0;" @click="close" .disabled="$.busy" title="{{$.lp.back}}" aria-label="{{$.lp.back}}"><i class="ooicon-process-goback"></i></button>
+            {{$.lp.unassigned.title}}
+        </div>
+    </div>
+    <div class="manager-box-content">
+        <div oo-if="$.loading">{{$.lp.unassigned.loading}}</div>
+        <div oo-if="$.error">{{$.lp.unassigned.loadError}} <button @click="load">{{$.lp.unassigned.retry}}</button></div>
+        <div oo-if="!$.loading && !$.error">
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:10px 0;">
+                <select @change="chooseGroup" .disabled="$.busy">
+                    <option value="">{{$.lp.unassigned.target}}</option>
+                    <option oo-each="$.groups" oo-item="g" value="{{g.value.id}}" .selected="$.groupId === g.value.id">{{g.value.groupName}}</option>
+                </select>
+                <span>{{$.lp.unassigned.selected}} {{$.selected.length}}</span>
+                <button class="mainColor_bg" oo-if="$.groupId && $.selected.length && !$.busy" @click="assign">{{$.lp.unassigned.assign}}</button>
+                <button class="mainColor_bg" oo-else disabled style="opacity: 0.55; cursor: not-allowed;">{{$.busy ? $.lp.unassigned.busy : $.lp.unassigned.assign}}</button>
+                <span oo-if="!$.groups.length">{{$.lp.unassigned.noGroups}}</span>
+                <span role="status">{{$.result}}</span>
+            </div>
+            <table width="100%" cellpadding="5" cellspacing="0" class="att_table">
+                <thead><tr><th>{{$.lp.unassigned.name}}</th><th>{{$.lp.unassigned.dn}}</th></tr></thead>
+                <tbody><tr oo-each="$.rows" oo-item="row">
+                    <td><label><input type="checkbox" .checked="$.selected.includes(row.value.person)" .disabled="$.busy" @change="this.toggle(row.value.person)"> {{row.value.name}}</label></td>
+                    <td>{{row.value.person}}</td>
+                </tr></tbody>
+            </table>
+            <div oo-if="!$.rows.length">{{$.lp.unassigned.empty}}</div>
+        </div>
+    </div>
+    <o-pager oo-if="$.pager.totalCount > 0" oo-prop="$.pager" @refresh-data="changePage"></o-pager>
+</div>

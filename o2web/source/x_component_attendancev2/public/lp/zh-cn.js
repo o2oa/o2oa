@@ -1,4 +1,20 @@
 MWF.xApplication.attendancev2.LP = {
+  "unassigned": {
+    "title": "无考勤组人员",
+    "target": "请选择考勤组",
+    "assign": "分配考勤组",
+    "selected": "已选人数",
+    "name": "姓名",
+    "dn": "人员 DN",
+    "empty": "当前范围内没有无考勤组人员",
+    "noGroups": "没有可分配的正式考勤组",
+    "loading": "正在查询…",
+    "busy": "正在分配…",
+    "success": "分配成功",
+    "failed": "分配失败",
+    "retry": "重新查询",
+    "loadError": "查询失败"
+  },
   title: "考勤管理",
 
   menu: {
@@ -340,6 +356,7 @@ MWF.xApplication.attendancev2.LP = {
     appealProcessTypeInnerLabel: "内置固定流程",
     appealProcessTypeProcessLabel: "自定义流程",
     appealProcessTypeProcessPlaceholder: "请选择自定义流程",
+    appealProcessScriptTitle: "申诉流程ID计算脚本",
     appealMaxTimesLabel: "用户每月最多申诉次数",
     appealMaxTimesError: "请输入正确的申诉次数！",
     fastCheckIn: "极速打卡",
@@ -616,7 +633,14 @@ MWF.xApplication.attendancev2.LP = {
     startProcessNoConfigError: "没有配置申诉流程，无法启动流程！",
     notfoundJobError: "没有找到对应的流程数据，是否还原当前的数据状态？",
     dealAppeal: "处理",
+    dealResetAppeal: "撤销",
+    scheduledTime: "应打卡时间",
+    dealConfirm: "确认",
+    dealSubmitting: "处理中…",
+    invalidDealTime: "请选择有效的打卡时间",
+    dealFailed: "处理失败",
     confirmDealAppeal: "确认要把这条数据设置为正常？",
+    confirmDealResetAppeal: "确认要把这条数据还原为异常？",
   },
 
   // 原始打卡记录

@@ -1,20 +1,29 @@
 import { component as content } from "@o2oa/oovm";
-import { lp, component as app } from "@o2oa/component";
+import { lp } from "@o2oa/component";
 import { appealInfoActionManagerListByPaging, appealInfoAction } from "../../utils/actions";
-import { getDutyUnitNames, fieldWorkFormat } from "../../utils/common";
+import { getDutyUnitNames, fieldWorkFormat,setJSONValue } from "../../utils/common";
 import oOrgPersonSelector from "../../components/o-org-person-selector";
 import oDatePicker from "../../components/o-date-picker";
 import oPager from "../../components/o-pager";
+import oTimePicker from '../../components/o-time-picker';
+import { exportAttendanceList } from "../../utils/listExport";
 import template from "./template.html";
+import style from "./style.scope.css";
 
 export default content({
   template,
-  components: { oPager, oDatePicker, oOrgPersonSelector },
+  style,
+  components: { oPager, oDatePicker, oOrgPersonSelector, oTimePicker },
   autoUpdate: true,
   bind() {
     return {
       lp,
+      exporting: false,
       appealList: [],
+      dealAppealVisible: false,
+      dealAppealData: null,
+      dealTime: "",
+      dealSubmitting: false,
       pagerData: {
         page: 1,
         totalCount: 0,
@@ -58,20 +67,29 @@ export default content({
   toggleRecursive() {
     this.bind.form.recursive = !this.bind.form.recursive;
   },
-  async loadAppealList() {
-    let form = this.bind.form;
-    // if (this.bind.filterList && this.bind.filterList.length>0) {
-    //   form.users = this.bind.filterList;
-    // } else {
-    //   if (this.bind.units.length > 0) {
-    //     o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
-    //     return;
-    //   }
-    //   form.users = [];
-    // }
-    form.filterList = this.bind.filterList;
+  getQueryFilters() {
+    const form = { ...this.bind.form, filterList: [...this.bind.filterList] };
     if (form.filterList.length < 1) {
       o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
+      return;
+    }
+    return form;
+  },
+  exportExcel() {
+    const filters = this.getQueryFilters();
+    const labels = lp.appeal;
+    return exportAttendanceList(this, "AppealInfoAction", lp.appealManagerTitle, filters, [
+      [lp.detailTable.person, (row) => this.formatPersonName(row.userId)],
+      [labels.date, (row) => row.recordDateString],
+      [labels.dutyType, ({ record }) => record ? (record.checkInType === "OnDuty" ? lp.onDuty : lp.offDuty) : ""],
+      [labels.recordTime, (row) => row.recordDate, 23],
+      [labels.recordResult, ({ record }) => record ? this.formatRecordResult(record) : ""],
+      [labels.status, (row) => this.formatAppealStatus(row)],
+    ]);
+  },
+  async loadAppealList() {
+    const form = this.getQueryFilters();
+    if (!form) {
       return;
     }
     const json = await appealInfoActionManagerListByPaging(
@@ -150,28 +168,83 @@ export default content({
       } else if (appeal.status === 3) {
         return lp.appeal.status3;
       } else if (appeal.status === 4) {
-        let name = appeal.updateStatusAdminPerson;
-        if (name && name.indexOf("@") > -1) {
-          name =  name.split("@")[0];
-        }
-        return lp.appeal.status4 +" ["+ name + "]";
+        // let name = appeal.updateStatusAdminPerson;
+        // if (name && name.indexOf("@") > -1) {
+        //   name =  name.split("@")[0];
+        // }
+        // return lp.appeal.status4 +" ["+ name + "]";
+        return lp.appeal.status4 ;
       } else if (appeal.status === 5) {
         return lp.appeal.status5;
       }
     }
     return "";
   },
-  // 处理
   clickDealAppeal(appeal) {
+    if (!appeal.id || !appeal.record || this.bind.dealSubmitting) {
+      return;
+    }
+    const record = appeal.record;
+    const recordDate = record.recordDate || "";
+    const originalTime = recordDate.substring(11, 16);
+    this.bind.dealTime = originalTime;
+    this.bind.dealAppealData = {
+      appealId: appeal.id,
+      recordDate,
+      originalTime,
+      dutyType: record.checkInType === "OnDuty" ? lp.onDuty : lp.offDuty,
+      scheduledTime: [record.recordDateString, record.preDutyTime].filter(Boolean).join(" "),
+    };
+    this.bind.dealAppealVisible = true;
+  },
+  closeDealAppeal() {
+    if (!this.bind.dealSubmitting) {
+      this.bind.dealAppealVisible = false;
+      this.bind.dealAppealData = null;
+    }
+  },
+  async submitDealAppeal() {
+    const { dealAppealData, dealTime, dealSubmitting } = this.bind;
+    if (!dealAppealData || dealSubmitting) {
+      return;
+    }
+    const { appealId, recordDate, originalTime } = dealAppealData;
+    const payload = { appealId };
+    if (dealTime !== originalTime) {
+      if (!/^\d{4}-\d{2}-\d{2}/.test(recordDate) || !/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(dealTime)) {
+        o2.api.page.notice(lp.appeal.invalidDealTime, "error");
+        return;
+      }
+      payload.checkInTime = `${recordDate.substring(0, 10)} ${dealTime}:00`;
+    }
+    this.bind.dealSubmitting = true;
+    try {
+      await appealInfoAction("managerSetNormalPost", payload);
+      this.bind.dealAppealVisible = false;
+      this.bind.dealAppealData = null;
+    } catch (error) {
+      o2.api.page.notice(error?.message || lp.appeal.dealFailed, "error");
+      return;
+    } finally {
+      this.bind.dealSubmitting = false;
+    }
+    this.loadAppealList();
+  },
+  // o time picker 控件使用
+  setTimeValue(key, value) {
+    setJSONValue(key, value, this.bind);
+  },
+  // 还原
+  clickDealResetAppeal(appeal) {
     var _self = this;
     o2.api.page.confirm(
       "warn",
       lp.alert,
-      lp.appeal.confirmDealAppeal,
+      lp.appeal.confirmDealResetAppeal,
       300,
       100,
       function () {
-        _self.dealAppeal(appeal.id);
+        _self.dealResetAppeal(appeal.id);
         this.close();
       },
       function () {
@@ -179,11 +252,10 @@ export default content({
       }
     );
   },
-  async dealAppeal(id) {
+  async dealResetAppeal(id) {
     if (id) {
-      await appealInfoAction("managerSetNormal", id);
+      await appealInfoAction("managerResetStatus", id);
       this.loadAppealList();
     }
   },
-     
 });

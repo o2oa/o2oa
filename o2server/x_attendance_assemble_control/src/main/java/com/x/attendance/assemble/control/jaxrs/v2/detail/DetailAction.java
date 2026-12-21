@@ -32,6 +32,24 @@ public class DetailAction extends StandardJaxrsAction {
 
     private static Logger logger = LoggerFactory.getLogger(DetailAction.class);
 
+    @JaxrsMethodDescribe(value = "查询全部符合筛选条件的考勤明细导出数据.", action = ActionListByPage.class)
+    @POST
+    @Path("export")
+    @Produces(HttpMediaType.APPLICATION_JSON_UTF_8)
+    @Consumes(MediaType.APPLICATION_JSON)
+    public void exportList(@Suspended final AsyncResponse asyncResponse, @Context HttpServletRequest request,
+            JsonElement jsonElement) {
+        ActionResult<List<ActionListByPage.Wo>> result = new ActionResult<>();
+        EffectivePerson effectivePerson = this.effectivePerson(request);
+        try {
+            result = new ActionListByPage().executeExport(effectivePerson, jsonElement);
+        } catch (Exception e) {
+            logger.error(e, effectivePerson, request, jsonElement);
+            result.error(e);
+        }
+        asyncResponse.resume(ResponseFactory.getEntityTagActionResultResponse(request, result));
+    }
+
     @JaxrsMethodDescribe(value = "重新生成考勤信息，人员: 人员DN，日期: yyyy-MM-dd.", action = ActionRebuildDetailWithPersonDate.class)
     @GET
     @Path("rebuild/person/{person}/date/{date}/")

@@ -442,3 +442,19 @@ export {
 export function getDutyUnitNames(dutyList) {
   return dutyList.map((duty) => duty.woUnit && duty.woUnit.distinguishedName).filter(Boolean);
 }
+
+
+export function o2Exec(bind, includeScriptText, callback) {
+  MWF.require("MWF.xScript.Macro", function () {
+    const body = {
+        businessData: {
+          data: bind
+        },
+        json:{},
+        options:{}
+        
+      }
+      const acro = new MWF.Macro["PageContext"](body);
+      if (callback) callback(acro.exec(includeScriptText));
+  });
+}

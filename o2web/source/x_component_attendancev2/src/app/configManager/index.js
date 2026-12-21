@@ -36,6 +36,7 @@ export default content({
           statisticUnitDutyNameListInput: "", // 考勤统计管理员的职务名称输入框
           fieldWorkExecuteScript: "", // 外勤自动发起脚本
           attendanceGroupDutyManager: "", // 考勤组负责人职务名称
+          processIdCalcScript: "", // 考勤申诉流程计算脚本
         }
       },
       holidayList: [],
@@ -78,6 +79,9 @@ export default content({
       if (!json.properties.statisticUnitDutyNameList) {
         this.bind.form.properties.statisticUnitDutyNameList = ["考勤管理员"];
       } 
+      if (!json.properties.processIdCalcScript) {
+        this.bind.form.properties.processIdCalcScript = "";
+      }
       this.bind.form.properties.statisticUnitDutyNameListInput = this.bind.form.properties.statisticUnitDutyNameList.join(", ");
       if (json.holidayList) {
         this.bind.holidayList = json.holidayList;
@@ -104,6 +108,9 @@ export default content({
         this.showProcessSelectorValueFun();
       }
     }
+    if (this.bind.form.appealEnable) {
+      this.loadScriptEditor();
+    }
     console.debug('load', this.bind.form);
   },
   // 保存
@@ -111,25 +118,28 @@ export default content({
     const form = this.bind.form;
     form.holidayList = this.bind.holidayList;
     form.workDayList = this.bind.workDayList;
-    if (form.appealEnable && this.bind.processSelector.value.length < 1) {
-      o2.api.page.notice(
-        lp.config.appealProcessTypeProcessPlaceholder,
-        "error"
-      );
-      return;
-    }
+    // if (form.appealEnable && this.bind.processSelector.value.length < 1) {
+    //   o2.api.page.notice(
+    //     lp.config.appealProcessTypeProcessPlaceholder,
+    //     "error"
+    //   );
+    //   return;
+    // }
     console.debug('submit', form);
     if (!isInt(form.appealMaxTimes)) {
       o2.api.page.notice(lp.config.appealMaxTimesError, "error");
       return;
     }
-    if (form.appealEnable && this.bind.processSelector.value.length > 0) {
-      form.processId = this.bind.processSelector.value[0]["id"] || "";
-      form.processName = this.bind.processSelector.value[0]["name"] || "";
-    } else {
-      form.processId = "";
-      form.processName = "";
-      form.appealMaxTimes = 0;
+    
+    if (form.appealEnable ) {
+      if (this.bind.processSelector.value.length > 0) {
+        form.processId = this.bind.processSelector.value[0]["id"] || "";
+        form.processName = this.bind.processSelector.value[0]["name"] || "";
+      } else {
+        form.processId = "";
+        form.processName = "";
+        form.appealMaxTimes = 0;
+      }
     }
     if (form.checkInAlertEnable === true) {
       const onDutyBefore = form.properties.checkInAlertOnDutyBeforeMinutes;
@@ -273,7 +283,48 @@ export default content({
   // 是否启用补卡申请
   clickEnableAppeal() {
     this.bind.form.appealEnable = !this.bind.form.appealEnable;
+    if (this.bind.form.appealEnable) {
+      this.loadScriptEditor();
+    }
   },
+  async tick() {
+      return new Promise((resovle, reject) => {
+          setTimeout(() => {
+              resovle()
+          }, 150);
+
+      });
+  },
+  // 脚本编辑器加载
+  async loadScriptEditor() {
+      await this.tick();
+      this.processIdCalcScriptNode = this.dom.querySelector("#processIdCalcScriptNode")
+      this.processIdCalcScriptNode.innerHTML = "";
+      o2.require("MWF.widget.ScriptArea", () => {
+          this.processScriptArea = new MWF.widget.ScriptArea(this.processIdCalcScriptNode, {
+              "type": "service",
+              "api": "../api/index.html#module-print",
+              "title": lp.config.appealProcessScriptTitle,
+              "isbind": false,
+              "maxObj": c.content,
+              "onChange": function () {
+                  this.bind.form.properties.processIdCalcScript = this.processScriptArea.toJson().code;
+              }.bind(this)
+          });
+          //
+          const host = window.location.origin;
+          if (!host) host = window.location.protocol + "//" + window.location.host;
+          const defaultText = "/********************\n" +
+              "API Document: " + host + "/api\n" +
+              "this.org; //组织快速访问方法\n" +
+              "return \"申诉 ID\"; //返回申诉流程的 ID\n" +
+              "********************/\n\n\n" +
+              "return \"\";";
+          const v = this.bind.form.properties.processIdCalcScript || defaultText;
+          this.processScriptArea.load({ code: v });
+      });
+  },
+
   clickOnDutyFastCheckInEnable() {
     this.bind.form.onDutyFastCheckInEnable =
       !this.bind.form.onDutyFastCheckInEnable;

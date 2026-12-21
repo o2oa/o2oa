@@ -1,8 +1,10 @@
 package com.x.attendance.assemble.control.jaxrs.v2.leavemanager;
 
+import com.x.base.core.project.logger.Logger;
+import com.x.base.core.project.logger.LoggerFactory;
 import java.util.Date;
 import java.util.List;
-
+import java.util.Objects;
 import org.apache.commons.lang3.StringUtils;
 
 import com.google.gson.JsonElement;
@@ -26,6 +28,8 @@ import com.x.base.core.project.jaxrs.WoId;
 
 public class ActionLeaveLedgerPost extends BaseAction {
 
+    private static final Logger logger = LoggerFactory.getLogger(ActionLeaveLedgerPost.class);
+
     ActionResult<Wo> execute(EffectivePerson person, JsonElement jsonElement) throws Exception {
         try (EntityManagerContainer emc = EntityManagerContainerFactory.instance().create()) {
             Business business = new Business(emc);
@@ -37,20 +41,40 @@ public class ActionLeaveLedgerPost extends BaseAction {
             Wi wi = this.convertToWrapIn(jsonElement, Wi.class);
             AttendanceV2LeaveLedger ledger = buildLedger(wi, new Date(), hasField(jsonElement,
                     AttendanceV2LeaveLedger.grantAmount_FIELDNAME));
-            validateLedgerNotExists(emc.listEqualAndEqualAndEqual(AttendanceV2LeaveLedger.class,
+            List<AttendanceV2LeaveLedger> oldLedgers = emc.listEqualAndEqualAndEqual(AttendanceV2LeaveLedger.class,
                     AttendanceV2LeaveLedger.grantPeriod_FIELDNAME, ledger.getGrantPeriod(),
                     AttendanceV2LeaveLedger.leaveTypeId_FIELDNAME, ledger.getLeaveTypeId(),
-                    AttendanceV2LeaveLedger.person_FIELDNAME, ledger.getPerson()));
-
-            emc.beginTransaction(AttendanceV2LeaveLedger.class);
-            emc.persist(ledger, CheckPersistType.all);
-            emc.commit();
-
-            addLeaveTransaction(emc, ledger);
-            AttendanceV2LeaveManager.asyncUpdateLeaveAccount(ledger.getPerson(), ledger.getLeaveTypeId());
+                    AttendanceV2LeaveLedger.person_FIELDNAME, ledger.getPerson());
+//            validateLedgerNotExists();
+            String backId = null;
+            if (oldLedgers != null && !oldLedgers.isEmpty()) {
+                // 已经存在 不新增 比较下发放额度
+                AttendanceV2LeaveLedger oldLedger = oldLedgers.get(0);
+                if (oldLedger.getGrantAmount().doubleValue() != ledger.getGrantAmount().doubleValue()) {
+                    emc.beginTransaction(AttendanceV2LeaveLedger.class);
+                    AttendanceV2LeaveLedger updateLedger = emc.find(oldLedger.getId(), AttendanceV2LeaveLedger.class);
+                    updateLedger.setGrantAmount(ledger.getGrantAmount());
+                    if (ledger.getExpireTime() != null) {
+                        updateLedger.setExpireTime(ledger.getExpireTime());
+                    }
+                    emc.persist(updateLedger, CheckPersistType.all);
+                    emc.commit();
+                    AttendanceV2LeaveManager.asyncUpdateLeaveAccount(ledger.getPerson(), ledger.getLeaveTypeId());
+                    logger.debug("当前用户该假期类型在当前发放周期已存在发放批次，ID：" + oldLedger.getId() + "，发放额度已更新为：" + ledger.getGrantAmount());
+                }
+                backId = oldLedger.getId();
+            } else {
+                emc.beginTransaction(AttendanceV2LeaveLedger.class);
+                emc.persist(ledger, CheckPersistType.all);
+                emc.commit();
+                addLeaveTransaction(emc, ledger);
+                AttendanceV2LeaveManager.asyncUpdateLeaveAccount(ledger.getPerson(), ledger.getLeaveTypeId());
+                backId = ledger.getId();
+                logger.debug("新增假期发放批次成功，ID：" + backId);
+            }
 
             Wo wo = new Wo();
-            wo.setId(ledger.getId());
+            wo.setId(backId);
             result.setData(wo);
             return result;
         }

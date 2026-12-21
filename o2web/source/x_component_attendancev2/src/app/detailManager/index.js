@@ -5,6 +5,7 @@ import { detailActionListByPaging } from "../../utils/actions";
 import oPager from "../../components/o-pager";
 import oOrgPersonSelector from "../../components/o-org-person-selector";
 import oDatePicker from "../../components/o-date-picker";
+import { exportAttendanceList } from "../../utils/listExport";
 import template from "./template.html";
 
 export default content({
@@ -14,6 +15,7 @@ export default content({
   bind() {
     return {
       lp,
+      exporting: false,
       // 搜索表单
       form: {
         userId: '',
@@ -76,20 +78,42 @@ export default content({
       this.loadDetailList();
     }
   },
-  async loadDetailList() {
-    let form = this.bind.form;
-    // if (this.bind.filterList && this.bind.filterList.length>0) {
-    //   form.userId = this.bind.filterList[0];
-    // } else {
-    //   if (this.bind.units.length > 0) {
-    //     o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
-    //     return;
-    //   }
-    //   form.userId = "";
-    // }
-    form.filterList = this.bind.filterList;
+  getQueryFilters() {
+    const form = { ...this.bind.form, filterList: [...this.bind.filterList] };
     if (form.filterList.length < 1) {
       o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
+      return;
+    }
+    if (!form.startDate || !form.endDate) {
+      const message = !form.startDate ? lp.detailStatisticList.startDateEmptyPlaceholder : lp.detailStatisticList.endDateEmptyPlaceholder;
+      o2.api.page.notice(message, "error");
+      return;
+    }
+    return form;
+  },
+  exportExcel() {
+    const filters = this.getQueryFilters();
+    const labels = lp.detailTable;
+    return exportAttendanceList(this, "DetailAction", lp.menu.detailFilter, filters, [
+      [labels.person, (row) => this.formatName(row.userId)],
+      [labels.groupName, (row) => row.groupName],
+      [labels.shiftName, (row) => row.shiftName],
+      [labels.date, (row) => this.formatDate(row), 23],
+      [labels.attendance, (row) => row.attendance],
+      [labels.rest, (row) => row.rest],
+      [labels.workTimeDuration, (row) => this.formatWorkTimeDuration(row.workTimeDuration)],
+      [labels.lateTimes, (row) => row.lateTimes],
+      [labels.lateTimeDuration, (row) => row.lateTimeDuration],
+      [labels.leaveEarlierTimes, (row) => row.leaveEarlierTimes],
+      [labels.leaveEarlierTimeDuration, (row) => row.leaveEarlierTimeDuration],
+      [labels.onDutyAbsenceTimes, (row) => row.onDutyAbsenceTimes],
+      [labels.offDutyAbsenceTimes, (row) => row.offDutyAbsenceTimes],
+      [labels.fieldWorkTimes, (row) => row.fieldWorkTimes],
+    ]);
+  },
+  async loadDetailList() {
+    const form = this.getQueryFilters();
+    if (!form) {
       return;
     }
     const json = await detailActionListByPaging(

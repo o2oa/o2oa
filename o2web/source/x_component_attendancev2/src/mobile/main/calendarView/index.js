@@ -1,6 +1,7 @@
 import {component as content} from '@o2oa/oovm';
-import {lp, component, component as app} from '@o2oa/component';
+import {lp, component as app} from '@o2oa/component';
 import template from './template.html';
+import style from './style.scope.css';
 import {
     appealInfoAction,
     appealInfoActionListByPaging, configAction,
@@ -8,45 +9,84 @@ import {
     myAction,
     processAction
 } from "../../../utils/actions";
-import {fieldWorkFormat} from "../../../utils/common";
+import {fieldWorkFormat, formatDate, o2Exec} from "../../../utils/common";
 
 
 export default content({
     template,
+    style,
     autoUpdate: true,
-    components: {
-    },
     beforeRender() {
         this.loadConfig()
     },
-    bind(){
+    afterRender() {
+        this.showMonth(new Date());
+    },
+    bind() {
         return {
             lp,
-            defaultDate: new Date(),
+            today: formatDate(new Date()),
+            selectedDate: '',
+            calendarTitle: '',
+            weekdays: ['一', '二', '三', '四', '五', '六', '日'],
+            days: [],
             appealEnable: false, // 读取配置文件 是否启用了申诉功能
-            statistic: {},
-            detailList: [],
             recordList: []
         };
     },
     async loadConfig() {
         // 查询配置
         this.imConfig = await configAction("get");
-        this.bind.appealEnable = (this.imConfig && this.imConfig.appealEnable && this.imConfig.processId)
+        this.bind.appealEnable = (this.imConfig && this.imConfig.appealEnable)
     },
-    // 点击日历 日期
-    handleDateChange(e) {
-        this.loadRecordListWithAppealData(e.detail.value)
+    showMonth(date) {
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        this.visibleMonth = new Date(year, month, 1);
+        const leadingDays = (this.visibleMonth.getDay() + 6) % 7;
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const cellCount = Math.ceil((leadingDays + daysInMonth) / 7) * 7;
+        const days = Array.from({length: cellCount}, (_, index) => {
+            const day = new Date(year, month, index - leadingDays + 1);
+            return {
+                date: formatDate(day),
+                number: day.getDate(),
+                inMonth: day.getMonth() === month,
+                records: []
+            };
+        });
+
+        this.bind.calendarTitle = `${year}年${month + 1}月`;
+        this.bind.days = days;
+        return this.handleViewChange(days);
+    },
+    changeMonth(offset) {
+        this.showMonth(new Date(this.visibleMonth.getFullYear(), this.visibleMonth.getMonth() + offset, 1));
+    },
+    goToToday() {
+        const now = new Date();
+        const today = formatDate(now);
+        this.bind.today = today;
+        this.handleDateChange(today);
+    },
+    handleDateChange(date) {
+        const [year, month, day] = date.split('-').map(Number);
+        if (year !== this.visibleMonth.getFullYear() || month - 1 !== this.visibleMonth.getMonth()) {
+            this.showMonth(new Date(year, month - 1, day));
+        }
+        this.bind.selectedDate = date;
+        return this.loadRecordListWithAppealData(date);
     },
     async loadRecordListWithAppealData(clickDate) {
-        this.bind.recordList = []
-        this.clickDate = clickDate;
+        this.bind.recordList = [];
+        const request = {};
+        this.recordRequest = request;
         const reqBody = {
             startDate: clickDate,
             endDate: clickDate,
         };
         const detailList = (await myAction("listDetailWithDate", reqBody));
-        if (detailList && detailList.length > 0) {
+        if (this.recordRequest === request && detailList && detailList.length > 0) {
             const detail = detailList[0];
             if (detail && detail.recordList && detail.recordList.length > 0) {
                 const recordList = detail.recordList;
@@ -58,85 +98,71 @@ export default content({
                         1,
                         {recordId: record.id}
                     );
+                    if (this.recordRequest !== request) {
+                        return;
+                    }
                     if (json) {
                         const appealList = json.data || [];
                         if (appealList && appealList.length > 0) {
                             record.appealData = appealList[0];
                         }
                     }
-                    newRecordList.push(record);
+                    const actualTime = (record.recordDate || '').substring(11, 16);
+                    const pending = !record.checkInResult || record.checkInResult === 'PreCheckIn';
+                    const normal = record.checkInResult === 'Normal' && !record.fieldWork;
+                    newRecordList.push({
+                        ...record,
+                        planTime: record.preDutyTime || actualTime || '--:--',
+                        actualTime,
+                        checkInTypeText: record.checkInType === 'OffDuty' ? lp.offDutySimple : lp.onDutySimple,
+                        resultText: this.formatCalendarStatus(record),
+                        lineClass: pending ? 'record-line muted' : 'record-line',
+                        statusClass: pending || normal ? 'record-status' : 'record-status abnormal'
+                    });
                 }
                 this.bind.recordList = newRecordList;
             }
         }
     },
 
-    // 日历显示切换
-    handleViewChange( e) {
-        if (e && e.detail && e.detail.view === 'date') {
-            const calendar = this.dom.querySelector('#mobileAttendanceCalendar');
-            // 清除小红点
-            const els = calendar.querySelectorAll('.calendar-point');
-            els.forEach(el=>el.destroy());
-            this.bind.detailList = [];
-            this.loadAttendanceData(`${e.detail.range[0]}`, `${e.detail.range[1]}`);
+    async handleViewChange(days) {
+        const request = {};
+        this.calendarRequest = request;
+        const detailList = await myAction("listDetailWithDate", {
+            startDate: days[0].date,
+            endDate: days[days.length - 1].date
+        });
+        if (this.calendarRequest !== request) {
+            return;
         }
-    },
-    async loadAttendanceStatistics(reqBody) {
-        const statistic = (await myAction("statistic", reqBody));
-        if (statistic) {
-            this.bind.statistic = statistic;
-        }
-    },
-    async loadAttendanceData(startDate, endDate) {
-        const reqBody = {
-            startDate: startDate,
-            endDate: endDate,
-        };
-        // 统计数据
-        this.loadAttendanceStatistics(reqBody);
-        // 日历数据
-        const detailList = (await myAction("listDetailWithDate", reqBody));
-        if (detailList && detailList.length > 0) {
-            this.bind.detailList = detailList;
-            const calendar = this.dom.querySelector('#mobileAttendanceCalendar');
-            for (let i = 0; i < detailList.length; i++) {
-                const detail = detailList[i];
-                if (detail.recordList && detail.recordList.length > 0) {
-                    const flat = calendar.querySelector('div[slot="' + detail.recordDateString + '"]');
-                    if (!flat) {
-                        const point = document.createElement('div');
-                        point.classList.add('ooicon-pentagram_fill', 'calendar-point');
-                        point.setAttribute('slot', detail.recordDateString);
-                        calendar.appendChild(point);
-                    }
-                }
+
+        const recordsByDate = {};
+        for (const detail of detailList || []) {
+            const date = detail.recordDateString;
+            const records = recordsByDate[date] || (recordsByDate[date] = []);
+            for (const record of detail.recordList || []) {
+                const result = record.checkInResult;
+                const normal = result === 'Normal' && !record.fieldWork;
+                const missing = result === 'NotSigned';
+                // 待打卡和缺卡记录的时间可能是班次计划时间。
+                const time = missing || result === 'PreCheckIn'
+                    ? ''
+                    : (record.recordDate || '').substring(11, 16);
+                records.push({
+                    time: normal ? time || '--:--' : time,
+                    status: normal ? '' : missing ? lp.appeal.notSigned : this.formatCalendarStatus(record)
+                });
             }
         }
+        this.bind.days = days.map(day => ({
+            ...day,
+            records: recordsByDate[day.date] || []
+        }));
     },
-    formatRecordResultClass(record) {
-        let classname = "calendar-item-flag";
-        if (record.fieldWork) {
-            classname = "calendar-item-flag bgcolor-fieldWork";
-        } else {
-            const result = record.checkInResult;
-            if (result === "PreCheckIn") {
-                classname = "calendar-item-flag ";
-            } else if (result === "NotSigned") {
-                classname = "calendar-item-flag bgcolor-nosign";
-            } else if (result === "Normal") {
-                classname = "calendar-item-flag bgcolor-normal";
-            } else if (result === "Early") {
-                classname = "calendar-item-flag bgcolor-early";
-            } else if (result === "Late") {
-                classname = "calendar-item-flag bgcolor-late";
-            } else if (result === "SeriousLate") {
-                classname = "calendar-item-flag bgcolor-serilate";
-            } else {
-                classname = "calendar-item-flag ";
-            }
-        }
-        return classname;
+    formatCalendarStatus(record) {
+        const result = record.checkInResult;
+        const statusText = {PreCheckIn: '待打卡', Absenteeism: '旷工'};
+        return this.formatRecordResult(record) || statusText[result] || result || '待打卡';
     },
     formatRecordResult(record) {
         let span = "";
@@ -181,26 +207,39 @@ export default content({
         return ''
     },
     // 启动流程
-    async startProcess(appeal) {
+    async startProcessExc(appeal) {
         if (this.bind.appealEnable ) {
             // 检查是否能够申诉 有可能超过限制次数
             const checkResult = await appealInfoAction("startCheck", appeal.id);
-            if (checkResult && this.imConfig.processId) {
-                const process = await processAction("get", this.imConfig.processId);
-                MWF.xDesktop.requireApp("process.TaskCenter", "ProcessStarter", function(){
-                    const starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
-                        "latest" : false,
-                        "workData" : { "appealId": appeal.id, "record": appeal.record }, // 把id和打卡记录传给流程
-                        "onStarted": function(data, title, processName){
-                            this._afterStartProcess(data, appeal.id);
-                        }.bind(this)
-                    });
-                    starter.load();
-                }.bind(this));
+            if (checkResult ) {
+                this.startProcessAppeal = appeal;
+                o2Exec(this.bind, this.imConfig.properties.processIdCalcScript, this.startProcess.bind(this));
             }
         } else {
             o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
         }
+    },
+    async startProcess(processId) {
+        console.debug('startProcess', processId);
+        let pId = this.imConfig.processId;
+        if (processId) {
+        pId = processId;
+        }
+        if (!pId) {
+        o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
+        return;
+        }
+        const process = await processAction("get", pId);
+        MWF.xDesktop.requireApp("process.TaskCenter", "ProcessStarter", function(){
+        var starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
+            "latest" : false,
+            "workData" : { "appealId": this.startProcessAppeal.id, "record": this.startProcessAppeal.record }, // 把id和打卡记录传给流程
+            "onStarted": function(data, title, processName){
+                this._afterStartProcess(data, this.startProcessAppeal.id);
+            }.bind(this)
+        });
+        starter.load();
+        }.bind(this));
     },
     // 流程启动后 打开工作文档并更新数据
     async _afterStartProcess(data, id){
@@ -259,8 +298,8 @@ export default content({
         this.refreshClickDateRecordList();
     },
     refreshClickDateRecordList() {
-        if (this.clickDate) {
-            this.loadRecordListWithAppealData(this.clickDate)
+        if (this.bind.selectedDate) {
+            this.loadRecordListWithAppealData(this.bind.selectedDate);
         }
     }
 

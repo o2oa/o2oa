@@ -4,6 +4,7 @@ import { recordActionListByPaging } from "../../utils/actions";
 import oPager from "../../components/o-pager";
 import oOrgPersonSelector from "../../components/o-org-person-selector";
 import oDatePicker from "../../components/o-date-picker";
+import { exportAttendanceList } from "../../utils/listExport";
 import template from "./template.html";
 import {getDutyUnitNames, lpFormat, isEmpty, chooseSingleFile, fieldWorkFormat} from "../../utils/common";
 
@@ -14,6 +15,7 @@ export default content({
   bind() {
     return {
       lp,
+      exporting: false,
       recordList: [],
       form: {
         userId: "",
@@ -56,18 +58,8 @@ export default content({
   toggleRecursive() {
     this.bind.form.recursive = !this.bind.form.recursive;
   },
-  async loadRecordlList() {
-    const form = this.bind.form;
-    // if (this.bind.filterList.length > 0) {
-    //   form.userId = this.bind.filterList[0];
-    // } else {
-    //   if (this.bind.units.length > 0) {
-    //     o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
-    //     return;
-    //   }
-    //   form.userId = "";
-    // }
-    form.filterList = this.bind.filterList;
+  getQueryFilters() {
+    const form = { ...this.bind.form, filterList: [...this.bind.filterList] };
     if (form.filterList.length < 1) {
       o2.api.page.notice(lp.detailStatisticList.filterEmptyPlaceholder, 'error');
       return;
@@ -75,6 +67,30 @@ export default content({
 
     if ((isEmpty(form.startDate) && !isEmpty(form.endDate)) || (!isEmpty(form.startDate) && isEmpty(form.endDate))) {
       o2.api.page.notice(lp.record.searchDateError, 'error');
+      return;
+    }
+    return form;
+  },
+  exportExcel() {
+    const filters = this.getQueryFilters();
+    const labels = lp.record;
+    return exportAttendanceList(this, "RecordAction", lp.recordManagerTitle, filters, [
+      [labels.name, (row) => this.formatName(row.userId)],
+      [labels.group, (row) => row.groupName],
+      [labels.shift, (row) => row.shiftName],
+      [labels.dutyTime, (row) => row.shiftId ? [row.recordDateString, row.preDutyTime].filter(Boolean).join(" ") : "", 23],
+      [labels.checkInType, (row) => row.checkInType === "OnDuty" ? lp.onDuty : lp.offDuty],
+      [labels.recordDate, (row) => this.recordDateFormat(row), 23],
+      [labels.sourceType, (row) => this.sourceTypeFormat(row.sourceType)],
+      [labels.checkInResult, (row) => {
+        const result = this.formatRecordResult(row);
+        return row.leaveData?.leaveType ? `${result} (${row.leaveData.leaveType})` : result;
+      }],
+    ]);
+  },
+  async loadRecordlList() {
+    const form = this.getQueryFilters();
+    if (!form) {
       return;
     }
     const json = await recordActionListByPaging(

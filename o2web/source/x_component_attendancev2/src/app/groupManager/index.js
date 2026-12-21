@@ -3,6 +3,7 @@ import { lp, o2 } from "@o2oa/component";
 import { getDutyUnitNames, lpFormat } from "../../utils/common";
 import { groupActionListByPaging, groupAction } from "../../utils/actions";
 import oPager from "../../components/o-pager";
+import unassignedPeople from "./unassigned";
 import template from "./template.html";
 
 export default content({
@@ -13,6 +14,8 @@ export default content({
     return {
       lp,
       groupList: [],
+      showUnassigned: false,
+      
       pagerData: {
         page: 1,
         totalCount: 0,
@@ -153,6 +156,25 @@ export default content({
       const count = json.count || 0;
       this.bind.pagerData.totalCount = count;
     }
+  },
+  async openUnassigned() {
+    if (this.bind.showUnassigned) return;
+    this.$topParent.closeFormVm();
+    this.bind.showUnassigned = true;
+    try {
+      this.unassignedVm = await unassignedPeople.generate("#groupUnassignedView", { bind: {
+        units: this.bind.filter.belongs.slice(),
+        scoped: !!(content.groupUnitDutyList && content.groupUnitDutyList.length),
+      } }, this);
+    } catch (error) {
+      this.bind.showUnassigned = false;
+      throw error;
+    }
+  },
+  closeUnassigned() {
+    if (this.unassignedVm) this.unassignedVm.destroy();
+    this.unassignedVm = null;
+    this.bind.showUnassigned = false;
   },
   // 添加
   async addGroup() {

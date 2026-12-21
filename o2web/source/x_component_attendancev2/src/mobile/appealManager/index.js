@@ -7,7 +7,7 @@ import {
     jobAction,
     processAction
 } from '../../utils/actions';
-import { fieldWorkFormat } from '../../utils/common';
+import { fieldWorkFormat, o2Exec } from '../../utils/common';
 import template from './template.html';
 import style from './style.scope.css';
 
@@ -33,7 +33,7 @@ export default content({
     },
     async loadConfig() {
         this.imConfig = await configAction('get');
-        this.bind.appealEnable = !!(this.imConfig && this.imConfig.appealEnable && this.imConfig.processId);
+        this.bind.appealEnable = !!(this.imConfig && this.imConfig.appealEnable);
         this.loadAppealList();
     },
     async loadAppealList() {
@@ -181,25 +181,38 @@ export default content({
         }
         this.loadAppealList();
     },
-    async startProcess(appeal) {
+    async startProcessExc(appeal) {
         if (this.bind.appealEnable) {
             const checkResult = await appealInfoAction('startCheck', appeal.id);
-            if (checkResult && this.imConfig.processId) {
-                const process = await processAction('get', this.imConfig.processId);
-                MWF.xDesktop.requireApp('process.TaskCenter', 'ProcessStarter', function () {
-                    const starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
-                        latest: false,
-                        workData: { appealId: appeal.id, record: appeal.record },
-                        onStarted: function (data) {
-                            this._afterStartProcess(data, appeal.id);
-                        }.bind(this)
-                    });
-                    starter.load();
-                }.bind(this));
+            if (checkResult ) {
+                this.startProcessAppeal = appeal;
+                o2Exec(this.bind, this.imConfig.properties.processIdCalcScript, this.startProcess.bind(this));
             }
         } else {
             o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
         }
+    },
+    async startProcess(processId) {
+        console.debug('startProcess', processId);
+        let pId = this.imConfig.processId;
+        if (processId) {
+        pId = processId;
+        }
+        if (!pId) {
+        o2.api.page.notice(lp.appeal.startProcessNoConfigError, 'error');
+        return;
+        }
+        const process = await processAction("get", pId);
+        MWF.xDesktop.requireApp("process.TaskCenter", "ProcessStarter", function(){
+        var starter = new MWF.xApplication.process.TaskCenter.ProcessStarter(process, app, {
+            "latest" : false,
+            "workData" : { "appealId": this.startProcessAppeal.id, "record": this.startProcessAppeal.record }, // 把id和打卡记录传给流程
+            "onStarted": function(data, title, processName){
+                this._afterStartProcess(data, this.startProcessAppeal.id);
+            }.bind(this)
+        });
+        starter.load();
+        }.bind(this));
     },
     async _afterStartProcess(data, id) {
         const currentTask = [];

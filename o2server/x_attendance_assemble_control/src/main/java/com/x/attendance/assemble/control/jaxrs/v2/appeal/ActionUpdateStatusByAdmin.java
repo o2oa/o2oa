@@ -2,6 +2,7 @@ package com.x.attendance.assemble.control.jaxrs.v2.appeal;
 
 import com.x.attendance.assemble.control.Business;
 import com.x.base.core.project.exception.ExceptionAccessDenied;
+import com.x.base.core.project.gson.XGsonBuilder;
 import org.apache.commons.lang3.StringUtils;
 
 import com.x.attendance.assemble.control.ThisApplication;
@@ -41,13 +42,19 @@ public class ActionUpdateStatusByAdmin extends BaseAction {
       if (info == null) {
         throw new ExceptionNotExistObject("数据不存在，" + id);
       }
+      AttendanceV2CheckInRecord record = emc.find(info.getRecordId(), AttendanceV2CheckInRecord.class);
       emc.beginTransaction(AttendanceV2AppealInfo.class);
+      // 保存历史状态
+      info.setLastChangeStatus(info.getStatus());
+      if (record != null) {
+        info.setLastChangeRecord(XGsonBuilder.instance().toJson(record)); // 保存历史数据，方便后续还原
+      }
+      // 正式修改
       info.setStatus(AttendanceV2AppealInfo.status_TYPE_END_BY_ADMIN); // 管理员处理
       info.setEndTime(DateTools.now());
       info.setUpdateStatusAdminPerson(person.getDistinguishedName()); // 处理人
       emc.check(info, CheckPersistType.all);
       emc.commit();
-      AttendanceV2CheckInRecord record = emc.find(info.getRecordId(), AttendanceV2CheckInRecord.class);
       if (record != null) {
         emc.beginTransaction(AttendanceV2CheckInRecord.class);
         record.setCheckInResult(AttendanceV2CheckInRecord.CHECKIN_RESULT_NORMAL); // 修改为正常
@@ -60,7 +67,7 @@ public class ActionUpdateStatusByAdmin extends BaseAction {
         ThisApplication.queueV2Detail
             .send(new QueueAttendanceV2DetailModel(record.getUserId(), record.getRecordDateString()));
       } else {
-        LOGGER.info("没有找到对应的打卡记录数据，" + info.getRecordId());
+        LOGGER.warn("没有找到对应的打卡记录数据，" + info.getRecordId());
       }
     }
     ActionResult<Wo> result = new ActionResult<>();

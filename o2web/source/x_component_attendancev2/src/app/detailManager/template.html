@@ -14,6 +14,7 @@
         </div>
         <div style="margin: 10px 0;float: left;">
             <button class="mainColor_bg" @click="search">{{$.lp.search}}</button>
+            <button type="button" class="light-border-button" @click="exportExcel">{{$.lp.statisticExport}}</button>
         </div>
         <div style="margin: 10px 0 10px 10px;float: left;display: flex; align-items: center; cursor: pointer;" @click="toggleRecursive">
             <i class="{{ $.form.recursive ? 'o2icon-checkbox-checked primary_color' : 'o2icon-checkbox-unchecked'}}"></i>

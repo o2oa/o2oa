@@ -1,6 +1,22 @@
 MWF.xApplication = MWF.xApplication || {};
 MWF.xApplication.attendancev2 = MWF.xApplication.attendancev2 || {};
 MWF.xApplication.attendancev2.LP={
+  "unassigned": {
+    "title": "Personas sin grupo de asistencia",
+    "target": "Seleccione un grupo",
+    "assign": "Asignar al grupo",
+    "selected": "Seleccionados",
+    "name": "Nombre",
+    "dn": "DN de persona",
+    "empty": "No hay personas sin grupo en este ámbito",
+    "noGroups": "No hay grupos disponibles",
+    "loading": "Cargando…",
+    "busy": "Asignando…",
+    "success": "Asignaciones correctas",
+    "failed": "Asignaciones fallidas",
+    "retry": "Volver a consultar",
+    "loadError": "Error de consulta"
+  },
 	"title": "Gestión de asistencia",
 	"menu": {
 		"myAttendance": "Mi asistencia",
@@ -496,6 +512,11 @@ MWF.xApplication.attendancev2.LP={
 		"startProcessNoConfigError": "No se ha configurado el proceso de apelación. ¡No se puede iniciar el proceso!",
 		"notfoundJobError": "No se encontraron datos de proceso correspondientes. ¿Desea restaurar el estado actual de los datos?",
 		"dealAppeal": "Tratamiento",
+		"scheduledTime": "Hora prevista",
+		"dealConfirm": "Confirmar",
+		"dealSubmitting": "Procesando…",
+		"invalidDealTime": "Selecciona una hora de fichaje válida",
+		"dealFailed": "No se pudo procesar la solicitud",
 		"confirmDealAppeal": "¿¿ confirmar que quiere establecer este dato a normal?"
 	},
 	"recordManagerTitle": "Registro original",

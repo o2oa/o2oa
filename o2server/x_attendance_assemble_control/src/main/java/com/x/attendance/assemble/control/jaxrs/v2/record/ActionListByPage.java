@@ -10,6 +10,7 @@ import org.apache.commons.lang3.StringUtils;
 
 import com.google.gson.JsonElement;
 import com.x.attendance.assemble.control.Business;
+import com.x.attendance.assemble.control.jaxrs.v2.AttendanceExportScope;
 import com.x.attendance.assemble.control.jaxrs.v2.AttendanceV2Helper;
 import com.x.attendance.assemble.control.jaxrs.v2.ExceptionWithMessage;
 import com.x.attendance.entity.v2.AttendanceV2CheckInRecord;
@@ -37,6 +38,15 @@ public class ActionListByPage extends BaseAction {
 
     ActionResult<List<Wo>> execute(EffectivePerson effectivePerson, Integer page, Integer size, JsonElement jsonElement)
             throws Exception {
+        return query(effectivePerson, page, size, jsonElement, false);
+    }
+
+    ActionResult<List<Wo>> executeExport(EffectivePerson person, JsonElement jsonElement) throws Exception {
+        return query(person, null, null, jsonElement, true);
+    }
+
+    private ActionResult<List<Wo>> query(EffectivePerson effectivePerson, Integer page, Integer size,
+            JsonElement jsonElement, boolean export) throws Exception {
 
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("execute:{}, page:{}, size:{}.", effectivePerson.getDistinguishedName(), page, size);
@@ -48,8 +58,8 @@ public class ActionListByPage extends BaseAction {
             if (wi == null) {
                 wi = new Wi();
             }
-            Integer adjustPage = this.adjustPage(page);
-            Integer adjustPageSize = this.adjustSize(size);
+            Integer adjustPage = export ? null : this.adjustPage(page);
+            Integer adjustPageSize = export ? null : this.adjustSize(size);
             Date start = null;
             Date end = null;
             if (StringUtils.isNotEmpty(wi.getStartDate()) && StringUtils.isNotEmpty(wi.getEndDate())) {
@@ -67,6 +77,13 @@ public class ActionListByPage extends BaseAction {
                     throw new ExceptionWithMessage("当前查询条件没有找到人员信息！");
                 }
             }
+            if (export) {
+                if (userList == null) {
+                    throw new ExceptionWithMessage("请选择查询人员或组织！");
+                }
+                // not now
+//                AttendanceExportScope.restrict(effectivePerson, business, userList);
+            }
             List<AttendanceV2CheckInRecord> list = business.getAttendanceV2ManagerFactory().listRecordByPage(adjustPage,
                     adjustPageSize, wi.getUserId(), userList, start, end, wi.getSourceType(), wi.getCheckInResult(),
                     wi.getCheckInType(), wi.getFieldWork());
@@ -79,7 +96,7 @@ public class ActionListByPage extends BaseAction {
                             wo.setLeaveData(leaveData);
                         }
                     }
-                    if (StringUtils.isNotEmpty(wo.getRequestDataId())) {
+                    if (!export && StringUtils.isNotEmpty(wo.getRequestDataId())) {
                         AttendanceV2LeaveRequest leaveRequest = emc.find(wo.getRequestDataId(), AttendanceV2LeaveRequest.class);
                         if (leaveRequest != null) {
                             wo.setLeaveRequest(leaveRequest);
@@ -88,8 +105,10 @@ public class ActionListByPage extends BaseAction {
                 } catch (Exception ignore) {}
             }
             result.setData(wos);
-            result.setCount(business.getAttendanceV2ManagerFactory().recordCount(wi.getUserId(), userList, start, end,
-                    wi.getSourceType(), wi.getCheckInResult(), wi.getCheckInType(), wi.getFieldWork()));
+            if (!export) {
+                result.setCount(business.getAttendanceV2ManagerFactory().recordCount(wi.getUserId(), userList, start, end,
+                        wi.getSourceType(), wi.getCheckInResult(), wi.getCheckInType(), wi.getFieldWork()));
+            }
             return result;
         }
     }

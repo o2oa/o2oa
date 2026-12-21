@@ -27,8 +27,10 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.Date;
-import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -134,6 +136,17 @@ public class AttendanceV2Helper {
                && !r.hasLeaveOrRequest();
     }
 
+    public static Set<String> groupMembers(Collection<String> required, List<String> exempt) {
+        Set<String> members = new LinkedHashSet<>();
+        if (required != null) {
+            members.addAll(required);
+        }
+        if (exempt != null) {
+            members.addAll(exempt);
+        }
+        return members;
+    }
+
     /**
      * 处理考勤组 考勤人员 将人员、组织全部换成人员DN
      *
@@ -163,38 +176,23 @@ public class AttendanceV2Helper {
                 // LOGGER.info("错误的标识？ " + p);
             }
         }
-        // 删除排除的人员
-        if (unParticipateList != null && !unParticipateList.isEmpty()) {
-            for (String p : unParticipateList) {
-                peopleList.remove(p);
-            }
+        peopleList.removeIf(StringUtils::isBlank);
+        Set<String> peopleSet = new LinkedHashSet<>(peopleList);
+        if (unParticipateList != null) {
+            peopleSet.removeAll(unParticipateList);
         }
-        // 去重复
-        HashSet<String> peopleSet = new HashSet<>(peopleList);
-        // 判断是否和其它考勤组内的成员冲突
-        List<String> conflictPersonInOtherGroup = new ArrayList<>();
-        List<AttendanceV2Group> groups = emc.listAll(AttendanceV2Group.class);
-        if (groups != null && !groups.isEmpty()) {
-            for (String person : peopleSet) {
-                for (AttendanceV2Group oldG : groups) {
-                    // 自己不用处理
-                    if (oldG.getId().equals(groupId)) {
-                        continue;
-                    }
-                    // 跳过自动保存的数据
-                    if (oldG.getStatus() != null
-                        && oldG.getStatus() == AttendanceV2Group.status_auto) {
-                        continue;
-                    }
-                    if (oldG.getTrueParticipantList().contains(person)) {
-                        conflictPersonInOtherGroup.add(person);
-                        break;
-                    }
-                }
+        Set<String> members = groupMembers(peopleSet, unParticipateList);
+        Set<String> conflictPersonInOtherGroup = new LinkedHashSet<>();
+        for (AttendanceV2Group other : emc.listAll(AttendanceV2Group.class)) {
+            if (other.getId().equals(groupId) || Integer.valueOf(AttendanceV2Group.status_auto).equals(other.getStatus())) {
+                continue;
             }
+            Set<String> overlap = groupMembers(other.getTrueParticipantList(), other.getUnParticipateList());
+            overlap.retainAll(members);
+            conflictPersonInOtherGroup.addAll(overlap);
         }
         if (!conflictPersonInOtherGroup.isEmpty()) {
-            throw new ExceptionParticipateConflict(conflictPersonInOtherGroup);
+            throw new ExceptionParticipateConflict(new ArrayList<>(conflictPersonInOtherGroup));
         }
         if (LOGGER.isDebugEnabled()) {
             LOGGER.debug("考勤组 {} 最终考勤组人员数：{}", groupId, peopleSet.size());

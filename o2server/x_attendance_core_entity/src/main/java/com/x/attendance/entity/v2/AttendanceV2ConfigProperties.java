@@ -25,6 +25,16 @@ public class AttendanceV2ConfigProperties extends JsonProperties {
     private String fieldWorkExecuteScript;
     @FieldDescribe("考勤组管理员职务名称")
     private String attendanceGroupDutyManager;
+    @FieldDescribe("考勤申诉流程计算脚本")
+    private String processIdCalcScript;
+
+    public String getProcessIdCalcScript() {
+        return processIdCalcScript;
+    }
+
+    public void setProcessIdCalcScript(String processIdCalcScript) {
+        this.processIdCalcScript = processIdCalcScript;
+    }
 
     public String getAttendanceGroupDutyManager() {
         return attendanceGroupDutyManager;

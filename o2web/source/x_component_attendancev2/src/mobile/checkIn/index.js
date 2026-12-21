@@ -970,7 +970,7 @@ export default content({
         return `qywx_${deviceType}`;
     },
     gotoMyRecord() {
-        let myRecordUrl = `appMobile.html?app=attendancev2&page=myRecord`;
+        let myRecordUrl = `appMobile.html?app=attendancev2`;
         const url = window.location.href;
         if (url.indexOf("debugger") != -1) {
             myRecordUrl += "&debugger";

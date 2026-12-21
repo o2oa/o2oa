@@ -382,3 +382,7 @@ export {
   getFileDownloadUrl,
   definitionAction
 };
+
+export function attendanceExportList(action, filters) {
+  return doAction("x_attendance_assemble_control", action, "exportList", [filters]);
+}
