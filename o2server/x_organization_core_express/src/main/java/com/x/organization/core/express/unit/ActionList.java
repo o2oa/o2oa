@@ -15,6 +15,7 @@ class ActionList extends BaseAction {
 		if (null != collection) {
 			wi.getUnitList().addAll(collection);
 		}
+		wi.setUseNameFind(useNameFind);
 		Wo wo = context.applications().postQuery(applicationClass, "unit/list", wi).getData(Wo.class);
 		return wo.getUnitList();
 	}
