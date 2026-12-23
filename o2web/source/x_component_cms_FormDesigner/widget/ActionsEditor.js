@@ -2,7 +2,10 @@ MWF.xApplication.cms.FormDesigner.widget = MWF.xApplication.cms.FormDesigner.wid
 MWF.xDesktop.requireApp("process.FormDesigner", "widget.ActionsEditor", null, false);
 MWF.xApplication.cms.FormDesigner.widget.ActionsEditor = new Class({
 	Extends: MWF.xApplication.process.FormDesigner.widget.ActionsEditor,
-	load: function(data){
+    options: {
+        "systemToolsAddress" : "../x_component_cms_FormDesigner/Module/Actionbar/toolbars.json"
+    },
+    load: function(data){
         this.loadActionsArea();
         if (!this.options.noCreate) this.loadCreateActionButton();
 
